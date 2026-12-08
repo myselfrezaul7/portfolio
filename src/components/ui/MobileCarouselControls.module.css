@@ -31,9 +31,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  min-height: 32px;
-  padding: 0 3px;
+  min-width: 26px;
+  min-height: 36px;
+  padding: 0 4px;
   background: transparent;
   border: none;
   border-radius: 9999px;
@@ -127,8 +127,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  height: 32px;
+  min-width: 36px;
+  height: 36px;
   padding: 0;
   border-radius: 9999px;
   background: rgba(26, 26, 26, 0.78);
@@ -236,13 +236,8 @@
   color: var(--accent);
 }
 
-.nextButtonActive .moreCue,
-.nextButtonActive .nextChevron {
-  animation: carouselMoreNudge 2.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
-.nextButtonActive .nextChevron {
-  animation-delay: 80ms;
+.nextButtonPulse .nextChevron {
+  animation: carouselMoreNudge 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 @keyframes carouselMoreNudge {
@@ -251,7 +246,7 @@
     transform: translateX(0);
   }
   50% {
-    transform: translateX(2.5px);
+    transform: translateX(2px);
   }
 }
 
@@ -306,8 +301,7 @@
     transition: none;
   }
 
-  .nextButtonActive .moreCue,
-  .nextButtonActive .nextChevron {
+  .nextButtonPulse .nextChevron {
     animation: none;
   }
 }

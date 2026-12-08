@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: '%s | Md Rezaul Karim',
   },
   description:
-    "Master's student in IMIS | Supply Chain Optimizer | Founder. Bridging business operations and technology through process analytics, data-driven insights, and digital transformation. Based in Germany.",
+    "M.A. IMIS student in Germany specializing in Data Analytics, Supply Chain Operations, SAP BI, and IT Project Management. Bridging business processes and modern digital systems.",
   keywords: [
     'Rezaul Karim',
     'Data Analytics',
@@ -60,13 +60,13 @@ export const metadata: Metadata = {
     siteName: 'Md Rezaul Karim',
     title: 'Md Rezaul Karim - Bridging Business Operations & Technology',
     description:
-      "Master's student in IMIS | Supply Chain Optimizer | Founder. Bridging business operations and technology through process analytics and digital transformation.",
+      "M.A. IMIS student in Germany specializing in Data Analytics, Supply Chain Operations, SAP BI, and IT Project Management.",
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Md Rezaul Karim - Bridging Business Operations & Technology',
     description:
-      "Master's student in IMIS | Supply Chain Optimizer | Founder. Bridging operations and technology.",
+      "M.A. IMIS student in Germany | Data Analytics, SAP BI, Supply Chain Operations & IT Project Management.",
   },
   robots: {
     index: true,
@@ -102,8 +102,7 @@ const jsonLd = {
   alumniOf: [
     {
       '@type': 'CollegeOrUniversity',
-      name: 'Daffodil International University',
-      url: 'https://daffodilvarsity.edu.bd',
+      name: 'National University, Bangladesh',
     },
   ],
   knowsAbout: [

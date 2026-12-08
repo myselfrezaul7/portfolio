@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, FileText, Rocket, ArrowUpRight } from 'lucide-react';
+import { Search, FileText, Rocket, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { useMobileCarousel } from '@/hooks/useMobileCarousel';
 import ScrollReveal from './animations/ScrollReveal';
 import MobileCarouselControls from './ui/MobileCarouselControls';
@@ -115,7 +115,11 @@ const TRACE_EXAMPLES: TraceExample[] = [
   },
 ];
 
-export default function HowIWork() {
+interface HowIWorkProps {
+  embedded?: boolean;
+}
+
+export default function HowIWork({ embedded = false }: HowIWorkProps) {
   const [activeTraceId, setActiveTraceId] = useState<string>(TRACE_EXAMPLES[0].id);
   const activeTrace =
     TRACE_EXAMPLES.find((t) => t.id === activeTraceId) ?? TRACE_EXAMPLES[0];
@@ -147,30 +151,61 @@ export default function HowIWork() {
     workEl?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  return (
-    <section id="process" className={styles.howIWork} aria-label="How I work delivery process">
-      <div className={styles.container}>
-        <ScrollReveal>
-          <div className={styles.header}>
-            <span className={styles.eyebrow}>Execution Methodology</span>
-            <h2 className={styles.sectionTitle}>How I Work</h2>
-            <p className={styles.sectionSubtitle}>
-              A repeatable three-stage operating loop connecting diagnostic clarity to deployed business systems.
-            </p>
-          </div>
-        </ScrollReveal>
+  const pipelineBlock = (
+    <div
+      className={`${styles.stepsContainer} ${
+        embedded ? styles.stepsContainerEmbedded : ''
+      }`}
+    >
+      <div
+        className={`${styles.pipelineTrack} ${
+          embedded ? styles.pipelineTrackEmbedded : ''
+        }`}
+        aria-hidden="true"
+      >
+        <div className={styles.pipelineBeam} />
+      </div>
 
-        {/* Animated 3-Stage Pipeline */}
-        <ScrollReveal delay={0.08}>
-          <div className={styles.stepsContainer}>
-            <div className={styles.pipelineTrack} aria-hidden="true">
-              <div className={styles.pipelineBeam} />
-            </div>
+      <div className={styles.carouselViewport}>
+        <div ref={stepsTrackRef} className={styles.stepsGrid}>
+          {steps.map((step, index) => (
+            <div key={step.number} className={styles.stepSlot}>
+              <div
+                className={`${styles.stepCard} ${
+                  embedded ? styles.stepCardEmbedded : ''
+                }`}
+              >
+                {embedded ? (
+                  <>
+                    <div className={styles.ribbonHeader}>
+                      <div className={styles.ribbonIcon} aria-hidden="true">
+                        <step.icon size={17} strokeWidth={1.85} />
+                      </div>
+                      <div className={styles.ribbonMeta}>
+                        <span className={styles.ribbonPhase}>STAGE {step.number}</span>
+                        <h3 className={styles.ribbonTitle}>{step.title}</h3>
+                      </div>
+                      {index < steps.length - 1 && (
+                        <ChevronRight
+                          size={15}
+                          className={styles.ribbonStepArrow}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
 
-            <div ref={stepsTrackRef} className={styles.stepsGrid}>
-              {steps.map((step) => (
-                <div key={step.number} className={styles.stepSlot}>
-                  <div className={styles.stepCard}>
+                    <p className={styles.ribbonDescription}>{step.description}</p>
+
+                    <div className={styles.ribbonArtifacts}>
+                      {step.artifacts.map((artifact) => (
+                        <span key={artifact} className={styles.artifactChip}>
+                          {artifact}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <>
                     <div className={styles.stepTopRow}>
                       <div className={styles.iconWrapper} aria-hidden="true">
                         <step.icon size={22} strokeWidth={1.65} />
@@ -191,115 +226,162 @@ export default function HowIWork() {
                         ))}
                       </div>
                     </div>
-                  </div>
-                </div>
-              ))}
+                  </>
+                )}
+              </div>
             </div>
+          ))}
+        </div>
 
-            <MobileCarouselControls
-              count={steps.length}
-              activeIndex={stepsActiveIndex}
-              canScrollPrev={stepsCanScrollPrev}
-              canScrollNext={stepsCanScrollNext}
-              onSelect={scrollToStepIndex}
-              onStep={stepPipeline}
-              label="stage"
-            />
+        <div
+          className={`${styles.carouselFadeRight} ${
+            !stepsCanScrollNext ? styles.carouselFadeHidden : ''
+          }`}
+          aria-hidden="true"
+        />
+      </div>
+
+      <MobileCarouselControls
+        count={steps.length}
+        activeIndex={stepsActiveIndex}
+        canScrollPrev={stepsCanScrollPrev}
+        canScrollNext={stepsCanScrollNext}
+        onSelect={scrollToStepIndex}
+        onStep={stepPipeline}
+        compact={embedded}
+        label="stage"
+      />
+    </div>
+  );
+
+  const traceBlock = (
+    <div className={styles.traceCard}>
+      <div className={styles.traceHeader}>
+        <div className={styles.traceTitleGroup}>
+          <span className={styles.traceEyebrow}>See It In Action</span>
+          <h3 className={styles.traceHeading}>Real 3-Step Delivery Trace</h3>
+        </div>
+
+        <div
+          className={styles.traceSwitcher}
+          role="tablist"
+          aria-label="Choose a real project process trace"
+        >
+          {TRACE_EXAMPLES.map((example) => {
+            const isActive = example.id === activeTrace.id;
+            return (
+              <button
+                key={example.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTraceId(example.id)}
+                className={`${styles.traceTab} ${
+                  isActive ? styles.traceTabActive : ''
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="howIWorkActiveTraceTab"
+                    className={styles.traceTabBg}
+                    transition={{ type: 'spring', stiffness: 450, damping: 36 }}
+                  />
+                )}
+                <span className={styles.traceTabText}>
+                  <span>{example.label}</span>
+                  <span className={styles.traceTabMetric}>({example.metric})</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Keep trackRef permanently mounted so mobile scroll listeners persist across tab switches */}
+      <div className={styles.traceCarouselViewport}>
+        <div ref={traceTrackRef} className={styles.traceSteps}>
+          {activeTrace.steps.map((traceStep) => (
+            <div key={traceStep.tag} className={styles.traceStepBox}>
+              <span className={styles.traceStepTag}>{traceStep.tag}</span>
+              <motion.p
+                key={`${activeTrace.id}-${traceStep.tag}`}
+                className={styles.traceStepText}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                {traceStep.text}
+              </motion.p>
+            </div>
+          ))}
+        </div>
+
+        <div
+          className={`${styles.traceFadeRight} ${
+            !traceCanScrollNext ? styles.carouselFadeHidden : ''
+          }`}
+          aria-hidden="true"
+        />
+      </div>
+
+      <MobileCarouselControls
+        count={activeTrace.steps.length}
+        activeIndex={traceActiveIndex}
+        canScrollPrev={traceCanScrollPrev}
+        canScrollNext={traceCanScrollNext}
+        onSelect={scrollToTraceIndex}
+        onStep={stepTrace}
+        compact
+        label="step"
+      />
+
+      <motion.div
+        key={`${activeTrace.id}-footer`}
+        className={styles.traceFooter}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.2 }}
+      >
+        <span className={styles.traceOutcomePill}>{activeTrace.outcome}</span>
+        <button
+          type="button"
+          onClick={() => handleOpenCaseStudy(activeTrace.projectSlug)}
+          className={styles.traceCaseLink}
+        >
+          <span>Inspect {activeTrace.label} Case Study</span>
+          <ArrowUpRight size={15} />
+        </button>
+      </motion.div>
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <div className={styles.embeddedRoot}>
+        {pipelineBlock}
+        {traceBlock}
+      </div>
+    );
+  }
+
+  return (
+    <section id="process" className={styles.howIWork} aria-label="How I work delivery process">
+      <div className={styles.container}>
+        <ScrollReveal>
+          <div className={styles.header}>
+            <span className={styles.eyebrow}>Execution Methodology</span>
+            <h2 className={styles.sectionTitle}>How I Work</h2>
+            <p className={styles.sectionSubtitle}>
+              A repeatable three-stage operating loop connecting diagnostic clarity to deployed business systems.
+            </p>
           </div>
         </ScrollReveal>
+
+        {/* Animated 3-Stage Pipeline */}
+        <ScrollReveal delay={0.08}>{pipelineBlock}</ScrollReveal>
 
         {/* Compact "See It In Action" Interactive Project Trace Switcher */}
-        <ScrollReveal delay={0.14}>
-          <div className={styles.traceCard}>
-            <div className={styles.traceHeader}>
-              <div className={styles.traceTitleGroup}>
-                <span className={styles.traceEyebrow}>See It In Action</span>
-                <h3 className={styles.traceHeading}>Real 3-Step Delivery Trace</h3>
-              </div>
-
-              <div
-                className={styles.traceSwitcher}
-                role="tablist"
-                aria-label="Choose a real project process trace"
-              >
-                {TRACE_EXAMPLES.map((example) => {
-                  const isActive = example.id === activeTrace.id;
-                  return (
-                    <button
-                      key={example.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveTraceId(example.id)}
-                      className={`${styles.traceTab} ${
-                        isActive ? styles.traceTabActive : ''
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="howIWorkActiveTraceTab"
-                          className={styles.traceTabBg}
-                          transition={{ type: 'spring', stiffness: 450, damping: 36 }}
-                        />
-                      )}
-                      <span className={styles.traceTabText}>
-                        <span>{example.label}</span>
-                        <span className={styles.traceTabMetric}>({example.metric})</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Keep trackRef permanently mounted so mobile scroll listeners persist across tab switches */}
-            <div ref={traceTrackRef} className={styles.traceSteps}>
-              {activeTrace.steps.map((traceStep) => (
-                <div key={traceStep.tag} className={styles.traceStepBox}>
-                  <span className={styles.traceStepTag}>{traceStep.tag}</span>
-                  <motion.p
-                    key={`${activeTrace.id}-${traceStep.tag}`}
-                    className={styles.traceStepText}
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    {traceStep.text}
-                  </motion.p>
-                </div>
-              ))}
-            </div>
-
-            <MobileCarouselControls
-              count={activeTrace.steps.length}
-              activeIndex={traceActiveIndex}
-              canScrollPrev={traceCanScrollPrev}
-              canScrollNext={traceCanScrollNext}
-              onSelect={scrollToTraceIndex}
-              onStep={stepTrace}
-              compact
-              label="step"
-            />
-
-            <motion.div
-              key={`${activeTrace.id}-footer`}
-              className={styles.traceFooter}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.2 }}
-            >
-              <span className={styles.traceOutcomePill}>{activeTrace.outcome}</span>
-              <button
-                type="button"
-                onClick={() => handleOpenCaseStudy(activeTrace.projectSlug)}
-                className={styles.traceCaseLink}
-              >
-                <span>Inspect {activeTrace.label} Case Study</span>
-                <ArrowUpRight size={15} />
-              </button>
-            </motion.div>
-          </div>
-        </ScrollReveal>
+        <ScrollReveal delay={0.14}>{traceBlock}</ScrollReveal>
       </div>
     </section>
   );

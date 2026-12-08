@@ -297,7 +297,11 @@ const getLabelAnchor = (index: number): 'start' | 'middle' | 'end' => {
   return 'end';
 };
 
-export default function SkillsRadar() {
+interface SkillsRadarProps {
+  embedded?: boolean;
+}
+
+export default function SkillsRadar({ embedded = false }: SkillsRadarProps) {
   const [activeLens, setActiveLens] = useState<RoleFitLens>('Full Profile');
   const [hoveredAxis, setHoveredAxis] = useState<number | null>(null);
   const [pinnedAxis, setPinnedAxis] = useState<number | null>(null);
@@ -436,6 +440,383 @@ export default function SkillsRadar() {
   const activeAxisMeta = effectiveAxis !== null ? RADAR_AXES[effectiveAxis] : null;
   const activeAxisValue = effectiveAxis !== null ? targetValues[effectiveAxis] : null;
 
+  const lensToggle = (
+    <div
+      className={styles.lensToggleGroup}
+      role="group"
+      aria-label="Select role-fit radar profile"
+    >
+      {ROLE_LENSES.map((lens) => {
+        const isSelected = activeLens === lens;
+        return (
+          <button
+            key={lens}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => setActiveLens(lens)}
+            className={`${styles.lensBtn} ${isSelected ? styles.lensBtnActive : ''}`}
+          >
+            {isSelected && (
+              <motion.span
+                layoutId="skillsRoleFitLensPill"
+                className={styles.lensPillBg}
+                transition={{ type: 'spring', stiffness: 450, damping: 36 }}
+              />
+            )}
+            <span className={styles.lensBtnLabel}>{lens}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const radarCard = (
+    <div className={styles.radarBentoCard}>
+      <div className={styles.radarCardTop}>
+        <span className={styles.bentoEyebrow}>Competency Balance</span>
+        <span className={styles.lensBadge}>{activeLens}</span>
+      </div>
+
+      <svg
+        viewBox="-74 -26 448 352"
+        className={styles.radarSvg}
+        aria-label={`Skills competency radar chart under ${activeLens} lens`}
+        onTouchStart={handleTouchScrub}
+        onTouchMove={handleTouchScrub}
+      >
+        <title>Interactive 6-domain competency radar chart with role-fit lenses</title>
+
+        {/* Concentric Grid Polygons */}
+        {Array.from({ length: levels }).map((_, level) => {
+          const r = ((level + 1) / levels) * maxR;
+          const points = Array.from({ length: n })
+            .map((_, i) => {
+              const pt = polarToCartesian(cx, cy, r, i * angleStep);
+              return `${pt.x},${pt.y}`;
+            })
+            .join(' ');
+          return (
+            <polygon
+              key={level}
+              points={points}
+              className={styles.gridLevel}
+              fill={level % 2 === 1 ? 'rgba(74, 155, 155, 0.04)' : 'none'}
+            />
+          );
+        })}
+
+        {/* Scale Percentage Ticks */}
+        {Array.from({ length: levels }).map((_, level) => {
+          const r = ((level + 1) / levels) * maxR;
+          return (
+            <text
+              key={`tick-${level}`}
+              x={cx + 5}
+              y={cy - r + 3}
+              className={styles.scaleTick}
+            >
+              {(level + 1) * 20}%
+            </text>
+          );
+        })}
+
+        {/* Axis Spokes */}
+        {RADAR_AXES.map((axis, i) => {
+          const pt = polarToCartesian(cx, cy, maxR, i * angleStep);
+          const isActive = effectiveAxis === i;
+          return (
+            <line
+              key={axis.id}
+              x1={cx}
+              y1={cy}
+              x2={pt.x}
+              y2={pt.y}
+              className={`${styles.axisLine} ${isActive ? styles.axisLineActive : ''}`}
+            />
+          );
+        })}
+
+        {/* Interpolated Data Polygon */}
+        <polygon points={radarPoints} className={styles.dataPolygon} />
+
+        {/* Interactive Vertices & Directional Labels */}
+        {RADAR_AXES.map((axis, i) => {
+          const isActive = effectiveAxis === i;
+          const val = displayValues[i];
+          const r = (val / 100) * maxR;
+          const pt = polarToCartesian(cx, cy, r, i * angleStep);
+
+          const anchor = getLabelAnchor(i);
+          const labelRadius = i === 0 || i === 3 ? maxR + 20 : maxR + 14;
+          const labelPt = polarToCartesian(cx, cy, labelRadius, i * angleStep);
+          const tooltipY = pt.y < 68 ? pt.y + 22 : pt.y - 16;
+
+          return (
+            <g
+              key={axis.id}
+              tabIndex={0}
+              role="button"
+              aria-label={`${axis.name}: ${targetValues[i]}% under ${activeLens}`}
+              aria-pressed={pinnedAxis === i}
+              onClick={(e) => handleAxisClick(e, i)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleAxisClick(e, i);
+                }
+              }}
+              onMouseEnter={() => {
+                if (
+                  typeof window !== 'undefined' &&
+                  window.matchMedia('(hover: hover)').matches
+                ) {
+                  setHoveredSkill(null);
+                  setHoveredAxis(i);
+                }
+              }}
+              onMouseLeave={() => {
+                if (
+                  typeof window !== 'undefined' &&
+                  window.matchMedia('(hover: hover)').matches
+                ) {
+                  setHoveredAxis(null);
+                }
+              }}
+              style={{ cursor: 'pointer' }}
+            >
+              <circle cx={pt.x} cy={pt.y} r={20} fill="transparent" />
+              {isActive && <circle cx={pt.x} cy={pt.y} className={styles.beaconRing} />}
+              <circle
+                cx={pt.x}
+                cy={pt.y}
+                r={isActive ? 6 : 4.2}
+                className={`${styles.dataPoint} ${isActive ? styles.dataPointHovered : ''}`}
+              />
+              <text
+                x={labelPt.x}
+                y={labelPt.y}
+                textAnchor={anchor}
+                dominantBaseline="central"
+                className={`${styles.label} ${isActive ? styles.labelHovered : ''}`}
+              >
+                {axis.shortLabel}
+              </text>
+              {isActive && (
+                <g style={{ pointerEvents: 'none' }}>
+                  <rect
+                    x={pt.x - 21}
+                    y={tooltipY - 11}
+                    width={42}
+                    height={18}
+                    rx={5}
+                    className={styles.tooltipPill}
+                  />
+                  <path
+                    d={
+                      pt.y < 68
+                        ? `M ${pt.x - 4} ${tooltipY - 11} L ${pt.x} ${tooltipY - 15} L ${pt.x + 4} ${tooltipY - 11} Z`
+                        : `M ${pt.x - 4} ${tooltipY + 7} L ${pt.x} ${tooltipY + 11} L ${pt.x + 4} ${tooltipY + 7} Z`
+                    }
+                    className={styles.tooltipArrow}
+                  />
+                  <text
+                    x={pt.x}
+                    y={tooltipY + 2}
+                    textAnchor="middle"
+                    className={styles.valueTooltip}
+                  >
+                    {targetValues[i]}%
+                  </text>
+                </g>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Clickable Live Proof Strip */}
+      <div className={styles.proofPanel} aria-live="polite">
+        {activeSkill ? (
+          <>
+            <div className={styles.proofHeader}>
+              <span className={styles.proofTitle}>
+                {activeSkill.name} · {RADAR_AXES[activeSkill.axisIndex].shortLabel}
+              </span>
+              <span className={styles.proofScore}>Lvl {activeSkill.level}/5</span>
+            </div>
+            <p className={styles.proofLine}>{activeSkill.proof}</p>
+            <div className={styles.proofPills}>
+              <button
+                type="button"
+                onClick={() => handleOpenProjectProof(activeSkill.projectSlug)}
+                className={styles.proofProjectBtn}
+              >
+                <span>Proof: {activeSkill.projectLabel}</span>
+                <ArrowUpRight size={13} />
+              </button>
+            </div>
+          </>
+        ) : activeAxisMeta ? (
+          <>
+            <div className={styles.proofHeader}>
+              <span className={styles.proofTitle}>{activeAxisMeta.name}</span>
+              <span className={styles.proofScore}>{activeAxisValue}%</span>
+            </div>
+            <p className={styles.proofLine}>{activeAxisMeta.summary}</p>
+            <div className={styles.proofPills}>
+              {activeAxisMeta.proofProjects.map((proof) => (
+                <button
+                  key={proof.slug + proof.label}
+                  type="button"
+                  onClick={() => handleOpenProjectProof(proof.slug)}
+                  className={styles.proofProjectBtn}
+                >
+                  <span>{proof.label}</span>
+                  <ArrowUpRight size={13} />
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className={styles.proofHeader}>
+              <span className={styles.proofTitle}>Live Proof Strip</span>
+              <span className={styles.proofScore}>6 Domains</span>
+            </div>
+            <p className={styles.proofHint}>
+              Select any radar vertex or skill card to see real project evidence and jump directly into its case study.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  const matrixColumn = (
+    <div className={styles.matrixColumn}>
+      <div className={styles.matrixCarouselViewport}>
+        <div ref={matrixTrackRef} className={styles.matrixGrid}>
+          {SKILL_CATEGORIES.map((category) => {
+            const categoryMatchesAxis =
+              effectiveAxis !== null &&
+              category.skills.some((s) => s.axisIndex === effectiveAxis);
+
+            return (
+              <div
+                key={category.title}
+                className={`${styles.categoryGroup} ${
+                  categoryMatchesAxis ? styles.categoryGroupHighlighted : ''
+                }`}
+              >
+                <h3 className={styles.categoryTitle}>{category.title}</h3>
+                <div className={styles.chipsContainer}>
+                  {category.skills.map((skill) => {
+                    const isDirectSkill = activeSkill?.name === skill.name;
+                    const isAxisMatch =
+                      effectiveAxis !== null && skill.axisIndex === effectiveAxis;
+                    const isDimmed =
+                      effectiveAxis !== null && !isAxisMatch && !isDirectSkill;
+
+                    return (
+                      <button
+                        key={skill.name}
+                        type="button"
+                        aria-label={`${skill.name}: Level ${skill.level} of 5. ${skill.proof}`}
+                        aria-pressed={isDirectSkill}
+                        className={`${styles.skillChip} ${
+                          isDirectSkill || isAxisMatch ? styles.skillChipActive : ''
+                        } ${isDimmed ? styles.skillChipDimmed : ''}`}
+                        onMouseEnter={() => {
+                          if (
+                            typeof window !== 'undefined' &&
+                            window.matchMedia('(hover: hover)').matches
+                          ) {
+                            setHoveredSkill(skill);
+                          }
+                        }}
+                        onMouseLeave={() => {
+                          if (
+                            typeof window !== 'undefined' &&
+                            window.matchMedia('(hover: hover)').matches
+                          ) {
+                            setHoveredSkill(null);
+                          }
+                        }}
+                        onFocus={() => setHoveredSkill(skill)}
+                        onBlur={() => setHoveredSkill(null)}
+                        onClick={() => {
+                          setPinnedAxis(null);
+                          setPinnedSkill((prev) =>
+                            prev?.name === skill.name ? null : skill
+                          );
+                        }}
+                      >
+                        <div className={styles.skillChipRow}>
+                          <span className={styles.skillName}>{skill.name}</span>
+                          <div className={styles.dotMeter} aria-hidden="true">
+                            {[1, 2, 3, 4, 5].map((dot) => (
+                              <span
+                                key={dot}
+                                className={`${styles.dot} ${
+                                  dot <= skill.level ? styles.dotFilled : ''
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        {isDirectSkill && (
+                          <span className={styles.skillInlineProof}>{skill.proof}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div
+          className={`${styles.matrixFadeRight} ${
+            !canScrollMatrixNext ? styles.matrixFadeHidden : ''
+          }`}
+          aria-hidden="true"
+        />
+      </div>
+
+      <MobileCarouselControls
+        count={SKILL_CATEGORIES.length}
+        activeIndex={matrixActiveIndex}
+        canScrollPrev={canScrollMatrixPrev}
+        canScrollNext={canScrollMatrixNext}
+        onSelect={scrollMatrixToIndex}
+        onStep={stepMatrix}
+        label="skill category"
+      />
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <div className={styles.embeddedRoot}>
+        <div className={styles.embeddedLensBar}>
+          <div className={styles.embeddedLensMeta}>
+            <span className={styles.embeddedLensLabel}>Role-Fit Lens</span>
+            <p className={styles.embeddedLensHint}>
+              Switch profiles or inspect any radar vertex or skill chip to trace every capability to shipped project proof.
+            </p>
+          </div>
+          {lensToggle}
+        </div>
+
+        <div className={styles.bentoGrid}>
+          {radarCard}
+          {matrixColumn}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section id="skills" className={styles.skills} aria-label="Skills and competency proof matrix">
       <div className={styles.container}>
@@ -449,354 +830,16 @@ export default function SkillsRadar() {
               </p>
             </div>
 
-            {/* Role-Fit Lens Toggle */}
-            <div
-              className={styles.lensToggleGroup}
-              role="group"
-              aria-label="Select role-fit radar profile"
-            >
-              {ROLE_LENSES.map((lens) => {
-                const isSelected = activeLens === lens;
-                return (
-                  <button
-                    key={lens}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setActiveLens(lens)}
-                    className={`${styles.lensBtn} ${isSelected ? styles.lensBtnActive : ''}`}
-                  >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="skillsRoleFitLensPill"
-                        className={styles.lensPillBg}
-                        transition={{ type: 'spring', stiffness: 450, damping: 36 }}
-                      />
-                    )}
-                    <span className={styles.lensBtnLabel}>{lens}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {lensToggle}
           </div>
         </ScrollReveal>
 
         <div className={styles.bentoGrid}>
           {/* Left: Interactive Radar + Live Proof Strip */}
-          <ScrollReveal delay={0.08}>
-            <div className={styles.radarBentoCard}>
-              <div className={styles.radarCardTop}>
-                <span className={styles.bentoEyebrow}>Competency Balance</span>
-                <span className={styles.lensBadge}>{activeLens}</span>
-              </div>
-
-              <svg
-                viewBox="-74 -26 448 352"
-                className={styles.radarSvg}
-                aria-label={`Skills competency radar chart under ${activeLens} lens`}
-                onTouchStart={handleTouchScrub}
-                onTouchMove={handleTouchScrub}
-              >
-                <title>Interactive 6-domain competency radar chart with role-fit lenses</title>
-
-                {/* Concentric Grid Polygons */}
-                {Array.from({ length: levels }).map((_, level) => {
-                  const r = ((level + 1) / levels) * maxR;
-                  const points = Array.from({ length: n })
-                    .map((_, i) => {
-                      const pt = polarToCartesian(cx, cy, r, i * angleStep);
-                      return `${pt.x},${pt.y}`;
-                    })
-                    .join(' ');
-                  return (
-                    <polygon
-                      key={level}
-                      points={points}
-                      className={styles.gridLevel}
-                      fill={level % 2 === 1 ? 'rgba(74, 155, 155, 0.04)' : 'none'}
-                    />
-                  );
-                })}
-
-                {/* Scale Percentage Ticks */}
-                {Array.from({ length: levels }).map((_, level) => {
-                  const r = ((level + 1) / levels) * maxR;
-                  return (
-                    <text
-                      key={`tick-${level}`}
-                      x={cx + 5}
-                      y={cy - r + 3}
-                      className={styles.scaleTick}
-                    >
-                      {(level + 1) * 20}%
-                    </text>
-                  );
-                })}
-
-                {/* Axis Spokes */}
-                {RADAR_AXES.map((axis, i) => {
-                  const pt = polarToCartesian(cx, cy, maxR, i * angleStep);
-                  const isActive = effectiveAxis === i;
-                  return (
-                    <line
-                      key={axis.id}
-                      x1={cx}
-                      y1={cy}
-                      x2={pt.x}
-                      y2={pt.y}
-                      className={`${styles.axisLine} ${isActive ? styles.axisLineActive : ''}`}
-                    />
-                  );
-                })}
-
-                {/* Interpolated Data Polygon */}
-                <polygon points={radarPoints} className={styles.dataPolygon} />
-
-                {/* Interactive Vertices & Directional Labels */}
-                {RADAR_AXES.map((axis, i) => {
-                  const isActive = effectiveAxis === i;
-                  const val = displayValues[i];
-                  const r = (val / 100) * maxR;
-                  const pt = polarToCartesian(cx, cy, r, i * angleStep);
-
-                  const anchor = getLabelAnchor(i);
-                  const labelRadius = i === 0 || i === 3 ? maxR + 20 : maxR + 14;
-                  const labelPt = polarToCartesian(cx, cy, labelRadius, i * angleStep);
-                  const tooltipY = pt.y < 68 ? pt.y + 22 : pt.y - 16;
-
-                  return (
-                    <g
-                      key={axis.id}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`${axis.name}: ${targetValues[i]}% under ${activeLens}`}
-                      aria-pressed={pinnedAxis === i}
-                      onClick={(e) => handleAxisClick(e, i)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleAxisClick(e, i);
-                        }
-                      }}
-                      onMouseEnter={() => {
-                        if (
-                          typeof window !== 'undefined' &&
-                          window.matchMedia('(hover: hover)').matches
-                        ) {
-                          setHoveredSkill(null);
-                          setHoveredAxis(i);
-                        }
-                      }}
-                      onMouseLeave={() => {
-                        if (
-                          typeof window !== 'undefined' &&
-                          window.matchMedia('(hover: hover)').matches
-                        ) {
-                          setHoveredAxis(null);
-                        }
-                      }}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <circle cx={pt.x} cy={pt.y} r={20} fill="transparent" />
-                      {isActive && <circle cx={pt.x} cy={pt.y} className={styles.beaconRing} />}
-                      <circle
-                        cx={pt.x}
-                        cy={pt.y}
-                        r={isActive ? 6 : 4.2}
-                        className={`${styles.dataPoint} ${isActive ? styles.dataPointHovered : ''}`}
-                      />
-                      <text
-                        x={labelPt.x}
-                        y={labelPt.y}
-                        textAnchor={anchor}
-                        dominantBaseline="central"
-                        className={`${styles.label} ${isActive ? styles.labelHovered : ''}`}
-                      >
-                        {axis.shortLabel}
-                      </text>
-                      {isActive && (
-                        <g style={{ pointerEvents: 'none' }}>
-                          <rect
-                            x={pt.x - 21}
-                            y={tooltipY - 11}
-                            width={42}
-                            height={18}
-                            rx={5}
-                            className={styles.tooltipPill}
-                          />
-                          <path
-                            d={
-                              pt.y < 68
-                                ? `M ${pt.x - 4} ${tooltipY - 11} L ${pt.x} ${tooltipY - 15} L ${pt.x + 4} ${tooltipY - 11} Z`
-                                : `M ${pt.x - 4} ${tooltipY + 7} L ${pt.x} ${tooltipY + 11} L ${pt.x + 4} ${tooltipY + 7} Z`
-                            }
-                            className={styles.tooltipArrow}
-                          />
-                          <text
-                            x={pt.x}
-                            y={tooltipY + 2}
-                            textAnchor="middle"
-                            className={styles.valueTooltip}
-                          >
-                            {targetValues[i]}%
-                          </text>
-                        </g>
-                      )}
-                    </g>
-                  );
-                })}
-              </svg>
-
-              {/* Clickable Live Proof Strip */}
-              <div className={styles.proofPanel} aria-live="polite">
-                {activeSkill ? (
-                  <>
-                    <div className={styles.proofHeader}>
-                      <span className={styles.proofTitle}>
-                        {activeSkill.name} · {RADAR_AXES[activeSkill.axisIndex].shortLabel}
-                      </span>
-                      <span className={styles.proofScore}>Lvl {activeSkill.level}/5</span>
-                    </div>
-                    <p className={styles.proofLine}>{activeSkill.proof}</p>
-                    <div className={styles.proofPills}>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenProjectProof(activeSkill.projectSlug)}
-                        className={styles.proofProjectBtn}
-                      >
-                        <span>Proof: {activeSkill.projectLabel}</span>
-                        <ArrowUpRight size={13} />
-                      </button>
-                    </div>
-                  </>
-                ) : activeAxisMeta ? (
-                  <>
-                    <div className={styles.proofHeader}>
-                      <span className={styles.proofTitle}>{activeAxisMeta.name}</span>
-                      <span className={styles.proofScore}>{activeAxisValue}%</span>
-                    </div>
-                    <p className={styles.proofLine}>{activeAxisMeta.summary}</p>
-                    <div className={styles.proofPills}>
-                      {activeAxisMeta.proofProjects.map((proof) => (
-                        <button
-                          key={proof.slug + proof.label}
-                          type="button"
-                          onClick={() => handleOpenProjectProof(proof.slug)}
-                          className={styles.proofProjectBtn}
-                        >
-                          <span>{proof.label}</span>
-                          <ArrowUpRight size={13} />
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className={styles.proofHeader}>
-                      <span className={styles.proofTitle}>Live Proof Strip</span>
-                      <span className={styles.proofScore}>6 Domains</span>
-                    </div>
-                    <p className={styles.proofHint}>
-                      Select any radar vertex or skill card to see real project evidence and jump directly into its case study.
-                    </p>
-                  </>
-                )}
-              </div>
-            </div>
-          </ScrollReveal>
+          <ScrollReveal delay={0.08}>{radarCard}</ScrollReveal>
 
           {/* Right: 2x2 Coupled Skill Matrix (Mobile Horizontal Scroll-Snap Carousel) */}
-          <div className={styles.matrixColumn}>
-            <div ref={matrixTrackRef} className={styles.matrixGrid}>
-              {SKILL_CATEGORIES.map((category) => {
-                const categoryMatchesAxis =
-                  effectiveAxis !== null &&
-                  category.skills.some((s) => s.axisIndex === effectiveAxis);
-
-                return (
-                  <div
-                    key={category.title}
-                    className={`${styles.categoryGroup} ${
-                      categoryMatchesAxis ? styles.categoryGroupHighlighted : ''
-                    }`}
-                  >
-                    <h3 className={styles.categoryTitle}>{category.title}</h3>
-                    <div className={styles.chipsContainer}>
-                      {category.skills.map((skill) => {
-                        const isDirectSkill = activeSkill?.name === skill.name;
-                        const isAxisMatch =
-                          effectiveAxis !== null && skill.axisIndex === effectiveAxis;
-                        const isDimmed =
-                          effectiveAxis !== null && !isAxisMatch && !isDirectSkill;
-
-                        return (
-                          <button
-                            key={skill.name}
-                            type="button"
-                            aria-label={`${skill.name}: Level ${skill.level} of 5. ${skill.proof}`}
-                            aria-pressed={isDirectSkill}
-                            className={`${styles.skillChip} ${
-                              isDirectSkill || isAxisMatch ? styles.skillChipActive : ''
-                            } ${isDimmed ? styles.skillChipDimmed : ''}`}
-                            onMouseEnter={() => {
-                              if (
-                                typeof window !== 'undefined' &&
-                                window.matchMedia('(hover: hover)').matches
-                              ) {
-                                setHoveredSkill(skill);
-                              }
-                            }}
-                            onMouseLeave={() => {
-                              if (
-                                typeof window !== 'undefined' &&
-                                window.matchMedia('(hover: hover)').matches
-                              ) {
-                                setHoveredSkill(null);
-                              }
-                            }}
-                            onFocus={() => setHoveredSkill(skill)}
-                            onBlur={() => setHoveredSkill(null)}
-                            onClick={() => {
-                              setPinnedAxis(null);
-                              setPinnedSkill((prev) =>
-                                prev?.name === skill.name ? null : skill
-                              );
-                            }}
-                          >
-                            <div className={styles.skillChipRow}>
-                              <span className={styles.skillName}>{skill.name}</span>
-                              <div className={styles.dotMeter} aria-hidden="true">
-                                {[1, 2, 3, 4, 5].map((dot) => (
-                                  <span
-                                    key={dot}
-                                    className={`${styles.dot} ${
-                                      dot <= skill.level ? styles.dotFilled : ''
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                            {isDirectSkill && (
-                              <span className={styles.skillInlineProof}>{skill.proof}</span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <MobileCarouselControls
-              count={SKILL_CATEGORIES.length}
-              activeIndex={matrixActiveIndex}
-              canScrollPrev={canScrollMatrixPrev}
-              canScrollNext={canScrollMatrixNext}
-              onSelect={scrollMatrixToIndex}
-              onStep={stepMatrix}
-              label="skill category"
-            />
-          </div>
+          {matrixColumn}
         </div>
       </div>
     </section>

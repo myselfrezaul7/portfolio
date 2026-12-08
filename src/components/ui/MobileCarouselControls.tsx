@@ -85,7 +85,7 @@ export function MobileCarouselControls({
             type="button"
             className={`${styles.navButton} ${styles.nextButton} ${
               canScrollNext ? styles.nextButtonActive : ''
-            }`}
+            } ${canScrollNext && clampedActiveIndex === 0 ? styles.nextButtonPulse : ''}`}
             onClick={() => onStep(1)}
             disabled={!canScrollNext}
             aria-label={`Next ${itemLabel}`}

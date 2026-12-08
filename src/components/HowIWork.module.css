@@ -80,15 +80,91 @@
   }
 }
 
+/* Embedded Studio Wrapper */
+.embeddedRoot {
+  position: relative;
+  --carousel-fade-bg: var(--bg-secondary);
+}
+
 /* 3-Step Pipeline Track with Animated Signal Beam */
 .stepsContainer {
   position: relative;
   margin-bottom: 32px;
 }
 
+.stepsContainerEmbedded {
+  margin-bottom: 20px;
+}
+
 @media (max-width: 767px) {
   .stepsContainer {
     margin-bottom: 24px;
+  }
+
+  .stepsContainerEmbedded {
+    margin-bottom: 16px;
+  }
+}
+
+.carouselViewport {
+  position: relative;
+  --carousel-fade-bg: color-mix(in srgb, var(--bg-secondary) 55%, var(--bg-primary));
+}
+
+.embeddedRoot .carouselViewport {
+  --carousel-fade-bg: var(--bg-secondary);
+}
+
+@media (max-width: 767px) {
+  .carouselViewport {
+    margin-inline: -20px;
+  }
+}
+
+.carouselFadeRight,
+.traceFadeRight {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .carouselFadeRight {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--carousel-fade-bg, var(--bg-secondary)) 100%
+    );
+    opacity: 1;
+    transition: opacity var(--transition-fast);
+  }
+
+  .traceFadeRight {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--bg-card) 100%
+    );
+    opacity: 1;
+    transition: opacity var(--transition-fast);
+  }
+
+  .carouselFadeHidden {
+    opacity: 0;
   }
 }
 
@@ -109,6 +185,10 @@
     overflow: hidden;
     z-index: 0;
     pointer-events: none;
+  }
+
+  .pipelineTrackEmbedded {
+    top: 34px;
   }
 
   .pipelineBeam {
@@ -161,7 +241,6 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    margin-inline: -20px;
     padding-inline: 20px;
     scroll-padding-inline: 20px;
     gap: 14px;
@@ -175,7 +254,7 @@
 
 @media (min-width: 900px) {
   .stepsGrid {
-    gap: 24px;
+    gap: 20px;
   }
 }
 
@@ -190,7 +269,7 @@
 @media (max-width: 767px) {
   .stepSlot {
     flex: 0 0 84vw;
-    max-width: 330px;
+    max-width: 336px;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -217,6 +296,87 @@
     padding: 22px 18px;
     border-radius: 18px;
   }
+}
+
+.stepCardEmbedded {
+  padding: 18px;
+  border-radius: 16px;
+}
+
+@media (max-width: 767px) {
+  .stepCardEmbedded {
+    padding: 16px 15px;
+    border-radius: 16px;
+  }
+}
+
+.ribbonHeader {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 10px;
+}
+
+.ribbonIcon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(74, 155, 155, 0.12);
+  border: 1px solid rgba(74, 155, 155, 0.25);
+  border-radius: 10px;
+  color: var(--accent);
+  transition: background-color var(--transition-normal), color var(--transition-normal), border-color var(--transition-normal);
+}
+
+.ribbonMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ribbonPhase {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.ribbonTitle {
+  font-size: 15.5px;
+  font-weight: 650;
+  color: var(--text-primary);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.ribbonStepArrow {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+.ribbonDescription {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  margin-bottom: 12px;
+}
+
+.ribbonArtifacts {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .stepCard::before {
@@ -419,6 +579,7 @@
 
 .traceTab {
   position: relative;
+  min-height: 36px;
   padding: 7px 13px;
   border-radius: 8px;
   border: none;
@@ -471,6 +632,16 @@
   opacity: 0.85;
 }
 
+.traceCarouselViewport {
+  position: relative;
+}
+
+@media (max-width: 767px) {
+  .traceCarouselViewport {
+    margin-inline: -16px;
+  }
+}
+
 .traceSteps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -487,7 +658,6 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    margin-inline: -16px;
     padding-inline: 16px;
     scroll-padding-inline: 16px;
     gap: 12px;
@@ -604,10 +774,16 @@
     transform: scaleX(1);
   }
 
-  .stepCard:hover .iconWrapper {
+  .stepCard:hover .iconWrapper,
+  .stepCard:hover .ribbonIcon {
     background: var(--accent);
     border-color: var(--accent);
     color: #ffffff;
+  }
+
+  .stepCard:hover .ribbonStepArrow {
+    color: var(--accent);
+    transform: translateX(2px);
   }
 
   .stepCard:hover .stepNumber {

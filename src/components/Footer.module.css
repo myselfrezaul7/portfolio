@@ -1,12 +1,12 @@
 .footer {
-    padding: 40px 0 max(88px, calc(72px + env(safe-area-inset-bottom, 0px)));
+    padding: 32px 0 max(64px, calc(52px + env(safe-area-inset-bottom, 0px)));
     background: var(--bg-secondary);
     border-top: 1px solid var(--border);
 }
 
 @media (min-width: 768px) {
     .footer {
-        padding: 48px 0 56px;
+        padding: 36px 0 40px;
     }
 }
 
@@ -16,7 +16,7 @@
     padding: 0 20px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 18px;
 }
 
 @media (min-width: 768px) {
@@ -243,7 +243,7 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    padding-top: 20px;
+    padding-top: 16px;
     border-top: 1px solid var(--border);
     text-align: center;
 }

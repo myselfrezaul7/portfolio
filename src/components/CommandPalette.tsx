@@ -74,11 +74,23 @@ function fuzzyScore(query: string, text: string): number {
   return qi === q.length ? score : 0;
 }
 
-const SECTION_ITEMS = [
-  { id: 'sec-services', title: 'Core Competencies', subtitle: 'Supply chain, BI & IT PM pillars', hash: '#services', keywords: 'services competencies skills pillars' },
+type CapabilityTabTarget = 'capabilities' | 'process' | 'skills';
+
+interface SectionItemConfig {
+  id: string;
+  title: string;
+  subtitle: string;
+  hash: string;
+  keywords: string;
+  capabilityTab?: CapabilityTabTarget;
+}
+
+const SECTION_ITEMS: SectionItemConfig[] = [
+  { id: 'sec-roles', title: 'Active Roles & Volunteering', subtitle: 'Current voluntary university & animal welfare stewardship', hash: '#roles', keywords: 'roles active volunteering coordinator fh swf community stewardship' },
   { id: 'sec-work', title: 'Selected Work & Case Studies', subtitle: '6 interactive case studies', hash: '#work', keywords: 'projects work portfolio case studies' },
-  { id: 'sec-process', title: 'How I Work', subtitle: 'Diagnose → Design → Implement pipeline', hash: '#process', keywords: 'process methodology workflow how i work' },
-  { id: 'sec-skills', title: 'Skills Matrix & Radar', subtitle: 'Interactive competency proof matrix', hash: '#skills', keywords: 'skills radar matrix sap power bi sql' },
+  { id: 'sec-services', title: 'Core Competencies', subtitle: 'Supply chain, BI & IT PM pillars', hash: '#services', keywords: 'services competencies capabilities skills pillars', capabilityTab: 'capabilities' },
+  { id: 'sec-process', title: 'Delivery Process & Traces', subtitle: 'Diagnose -> Design -> Implement pipeline', hash: '#process', keywords: 'process methodology workflow how i work traces', capabilityTab: 'process' },
+  { id: 'sec-skills', title: 'Skills Matrix & Radar', subtitle: 'Interactive competency proof matrix', hash: '#skills', keywords: 'skills radar matrix sap power bi sql', capabilityTab: 'skills' },
   { id: 'sec-about', title: 'About & Career Timeline', subtitle: 'IMIS background, impact metrics & experience', hash: '#about', keywords: 'about bio education timeline imis languages' },
   { id: 'sec-blog', title: 'Insights & Writing', subtitle: 'Operational essays & build notes', hash: '#blog', keywords: 'blog writing essays articles insights' },
   { id: 'sec-contact', title: 'Contact & Scheduling', subtitle: 'Book a call or send a message', hash: '#contact', keywords: 'contact email hire booking call cal' },
@@ -307,7 +319,19 @@ export default function CommandPalette() {
       badge: sec.hash,
       keywords: `${sec.title} ${sec.subtitle} ${sec.keywords}`,
       icon: <Compass size={16} />,
-      run: () => jumpToSection(sec.hash),
+      run: () => {
+        if (sec.capabilityTab) {
+          dispatchOrNavigateHome('portfolio:select-capability-tab', {
+            detail: { tab: sec.capabilityTab },
+            hash: '#services',
+          });
+          if (pathname === '/' && typeof window !== 'undefined') {
+            window.history.pushState(null, '', sec.hash);
+          }
+        } else {
+          jumpToSection(sec.hash);
+        }
+      },
     }));
 
     return [...actions, ...projectItems, ...insightItems, ...sectionItems];

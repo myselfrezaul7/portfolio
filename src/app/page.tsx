@@ -1,34 +1,14 @@
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-import Marquee from '@/components/Marquee';
-import Services from '@/components/Services';
+import ActiveRoles from '@/components/ActiveRoles';
 import Projects from '@/components/Projects';
-import HowIWork from '@/components/HowIWork';
-import SkillsRadar from '@/components/SkillsRadar';
+import CapabilitiesStudio from '@/components/CapabilitiesStudio';
 import About from '@/components/About';
 import Blog from '@/components/Blog';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import ErrorBoundary from '@/components/ErrorBoundary';
-
-const marqueeItems = [
-  'Supply Chain Optimization',
-  'Process Analytics',
-  'SAP Signavio',
-  'SAP BW/4HANA',
-  'BPMN 2.0',
-  'Power BI',
-  'KNIME',
-  'ETL Data Pipelines',
-  'KPI Tracking',
-  'PPT Framework',
-  'Agile Product Management',
-  'Jira & Confluence',
-  'Digital Transformation',
-  'AI-Assisted Workflows',
-  'Prompt Engineering',
-];
 
 export default function Home() {
   return (
@@ -37,11 +17,9 @@ export default function Home() {
       <Navbar />
       <main id="main-content">
         <ErrorBoundary><Hero id="hero" /></ErrorBoundary>
-        <ErrorBoundary><Marquee items={marqueeItems} speed={30} /></ErrorBoundary>
-        <ErrorBoundary><Services /></ErrorBoundary>
+        <ErrorBoundary><ActiveRoles /></ErrorBoundary>
         <ErrorBoundary><Projects /></ErrorBoundary>
-        <ErrorBoundary><HowIWork /></ErrorBoundary>
-        <ErrorBoundary><SkillsRadar /></ErrorBoundary>
+        <ErrorBoundary><CapabilitiesStudio /></ErrorBoundary>
         <ErrorBoundary><About /></ErrorBoundary>
         <ErrorBoundary><Blog /></ErrorBoundary>
         <ErrorBoundary><Contact /></ErrorBoundary>

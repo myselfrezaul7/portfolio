@@ -54,11 +54,12 @@ export default function Blog() {
 
         {/* Curated Lead Essay + Compact Insights Split (Unified Horizontal Carousel on Mobile) */}
         <ScrollReveal delay={0.05}>
-          <div
-            ref={trackRef}
-            className={styles.editorialGrid}
-            data-other-count={otherPosts.length}
-          >
+          <div className={styles.carouselViewport}>
+            <div
+              ref={trackRef}
+              className={styles.editorialGrid}
+              data-other-count={otherPosts.length}
+            >
             {/* Lead Essay Feature Card */}
             <div className={styles.leadSlot}>
               <Link href={`/blog/${leadPost.slug}`} className={styles.leadCard}>
@@ -164,6 +165,13 @@ export default function Blog() {
                 </Link>
               </div>
             ))}
+            </div>
+            <div
+              className={`${styles.carouselFadeRight} ${
+                canScrollNext ? styles.carouselFadeVisible : ''
+              }`}
+              aria-hidden="true"
+            />
           </div>
 
           <MobileCarouselControls

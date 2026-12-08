@@ -129,7 +129,11 @@ function ServiceCard({
   );
 }
 
-export default function Services() {
+interface ServicesProps {
+  embedded?: boolean;
+}
+
+export default function Services({ embedded = false }: ServicesProps) {
   const {
     trackRef,
     activeIndex,
@@ -147,6 +151,43 @@ export default function Services() {
     workSection?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const carouselContent = (
+    <>
+      <div className={styles.carouselViewport}>
+        <div ref={trackRef} className={styles.grid}>
+          {services.map((service) => (
+            <ServiceCard
+              key={service.title}
+              service={service}
+              onFilterWork={handleFilterWork}
+            />
+          ))}
+        </div>
+
+        <div
+          className={`${styles.carouselFadeRight} ${
+            !canScrollNext ? styles.carouselFadeHidden : ''
+          }`}
+          aria-hidden="true"
+        />
+      </div>
+
+      <MobileCarouselControls
+        count={services.length}
+        activeIndex={activeIndex}
+        canScrollPrev={canScrollPrev}
+        canScrollNext={canScrollNext}
+        onSelect={scrollToIndex}
+        onStep={step}
+        label="competency"
+      />
+    </>
+  );
+
+  if (embedded) {
+    return <div className={styles.embeddedRoot}>{carouselContent}</div>;
+  }
+
   return (
     <section id="services" className={styles.services} aria-label="Core competencies and deliverables">
       <div className={styles.container}>
@@ -160,27 +201,7 @@ export default function Services() {
           </div>
         </ScrollReveal>
 
-        <ScrollReveal delay={0.06}>
-          <div ref={trackRef} className={styles.grid}>
-            {services.map((service) => (
-              <ServiceCard
-                key={service.title}
-                service={service}
-                onFilterWork={handleFilterWork}
-              />
-            ))}
-          </div>
-
-          <MobileCarouselControls
-            count={services.length}
-            activeIndex={activeIndex}
-            canScrollPrev={canScrollPrev}
-            canScrollNext={canScrollNext}
-            onSelect={scrollToIndex}
-            onStep={step}
-            label="competency"
-          />
-        </ScrollReveal>
+        <ScrollReveal delay={0.06}>{carouselContent}</ScrollReveal>
       </div>
     </section>
   );

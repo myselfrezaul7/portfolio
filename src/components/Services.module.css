@@ -77,6 +77,54 @@
   }
 }
 
+.embeddedRoot {
+  position: relative;
+  --carousel-fade-bg: var(--bg-secondary);
+}
+
+.carouselViewport {
+  position: relative;
+  --carousel-fade-bg: var(--bg-primary);
+}
+
+.embeddedRoot .carouselViewport {
+  --carousel-fade-bg: var(--bg-secondary);
+}
+
+@media (max-width: 767px) {
+  .carouselViewport {
+    margin-inline: -20px;
+  }
+}
+
+.carouselFadeRight {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .carouselFadeRight {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--carousel-fade-bg, var(--bg-secondary)) 100%
+    );
+    opacity: 1;
+    transition: opacity var(--transition-fast);
+  }
+
+  .carouselFadeHidden {
+    opacity: 0;
+  }
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -93,7 +141,6 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    margin-inline: -20px;
     padding-inline: 20px;
     scroll-padding-inline: 20px;
     gap: 14px;
@@ -121,7 +168,7 @@
 @media (max-width: 767px) {
   .cardSlot {
     flex: 0 0 84vw;
-    max-width: 340px;
+    max-width: 336px;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -151,6 +198,17 @@
   .card {
     padding: 20px 18px;
     border-radius: 18px;
+  }
+}
+
+.embeddedRoot .card {
+  padding: 24px;
+}
+
+@media (max-width: 767px) {
+  .embeddedRoot .card {
+    padding: 18px 16px;
+    border-radius: 16px;
   }
 }
 

@@ -9,18 +9,17 @@ import ThemeToggle from './ThemeToggle';
 import styles from './Navbar.module.css';
 
 const navLinks = [
-  { name: 'Competencies', href: '#services' },
-  { name: 'Projects', href: '#work' },
+  { name: 'Work', href: '#work' },
+  { name: 'Capabilities', href: '#services' },
   { name: 'About', href: '#about' },
-  { name: 'Blog', href: '/blog' },
+  { name: 'Writing', href: '/blog' },
 ];
 
 const TRACKED_SECTIONS = [
   'hero',
-  'services',
+  'roles',
   'work',
-  'process',
-  'skills',
+  'services',
   'about',
   'blog',
   'contact',
@@ -28,13 +27,21 @@ const TRACKED_SECTIONS = [
 
 const SECTION_TO_NAV: Record<string, string> = {
   hero: '',
-  services: '#services',
+  roles: '',
   work: '#work',
-  process: '#work',
-  skills: '#about',
+  services: '#services',
   about: '#about',
   blog: '/blog',
-  contact: '#contact',
+  contact: '',
+};
+
+const SECTION_LABELS: Record<string, string> = {
+  roles: 'Active Roles',
+  work: 'Selected Work',
+  services: 'Capabilities',
+  about: 'About',
+  blog: 'Writing',
+  contact: 'Contact',
 };
 
 export default function Navbar() {
@@ -43,6 +50,7 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
+  const [currentSectionId, setCurrentSectionId] = useState<string>('hero');
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const paletteOpenRafRef = useRef<number | null>(null);
 
@@ -61,6 +69,7 @@ export default function Navbar() {
     let rafId: number | null = null;
     let lastScrolled: boolean | null = null;
     let lastActive: string | null = null;
+    let lastSectionId: string | null = null;
 
     const computeScrollSpy = () => {
       const nextScrolled = window.scrollY > 80;
@@ -76,6 +85,10 @@ export default function Navbar() {
         if (lastActive !== '') {
           lastActive = '';
           setActiveSection('');
+        }
+        if (lastSectionId !== 'hero') {
+          lastSectionId = 'hero';
+          setCurrentSectionId('hero');
         }
         return;
       }
@@ -97,6 +110,11 @@ export default function Navbar() {
         if (document.getElementById('contact')) {
           matchedId = 'contact';
         }
+      }
+
+      if (matchedId !== lastSectionId) {
+        lastSectionId = matchedId;
+        setCurrentSectionId(matchedId);
       }
 
       const mapped = SECTION_TO_NAV[matchedId] ?? '';
@@ -288,6 +306,12 @@ export default function Navbar() {
       ? activeSection
       : '';
   const contactHref = pathname === '/' ? '#contact' : '/#contact';
+  const mobileChapterLabel =
+    pathname === '/'
+      ? SECTION_LABELS[currentSectionId] ?? ''
+      : pathname.startsWith('/blog')
+        ? 'Writing'
+        : '';
 
   return (
     <>
@@ -312,6 +336,30 @@ export default function Navbar() {
               <span className={styles.brandDot} aria-hidden="true">•</span>
               <span>K</span>
             </button>
+          </div>
+
+          {/* Mobile Contextual Chapter Pill (visible < 768px once scrolled past Hero) */}
+          <div className={styles.mobileChapterSlot}>
+            <AnimatePresence mode="wait">
+              {isScrolled && mobileChapterLabel && (
+                <motion.button
+                  key={mobileChapterLabel}
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                  className={styles.mobileChapterPill}
+                  aria-label={`Current section: ${mobileChapterLabel}. Toggle navigation menu`}
+                  aria-expanded={isMobileMenuOpen}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  whileTap={{ scale: 0.96 }}
+                >
+                  <span className={styles.mobileChapterDot} aria-hidden="true" />
+                  <span className={styles.mobileChapterText}>{mobileChapterLabel}</span>
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Desktop Navigation */}

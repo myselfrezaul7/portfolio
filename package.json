@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verify:rules": "node scripts/verify-portfolio.mjs",
+    "check": "node scripts/verify-portfolio.mjs && npx tsc --noEmit"
   },
   "dependencies": {
     "@vercel/analytics": "^1.6.1",

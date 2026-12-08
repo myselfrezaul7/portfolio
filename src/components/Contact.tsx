@@ -32,7 +32,6 @@ const AVAILABILITY_ROLES = [
     'Working Student',
     'Internship',
     'Master Thesis',
-    'Selective Consulting',
 ] as const;
 
 // Module-level live Berlin clock store for hydration-safe useSyncExternalStore
@@ -205,7 +204,7 @@ export default function Contact() {
                                 <span className={styles.eyebrow}>Direct Contact</span>
                                 <h2 className={styles.title}>Let&apos;s Connect</h2>
                                 <p className={styles.description}>
-                                    Seeking Working Student (Werkstudent), Internship, Master Thesis, and selective consulting collaborations in Data Analytics, SAP BI, Supply Chain Operations, and IT Project Management across Germany.
+                                    Seeking Working Student (Werkstudent), Internship, and Master Thesis opportunities in Data Analytics, SAP BI, Supply Chain Operations, and IT Project Management across Germany.
                                 </p>
 
                                 {/* Primary CTA Pair */}

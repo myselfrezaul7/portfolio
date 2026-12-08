@@ -1,16 +1,16 @@
 .hero {
-    min-height: 100vh;
+    min-height: min(88vh, 800px);
     display: flex;
     align-items: center;
     position: relative;
     overflow: hidden;
-    padding: 108px 0 84px;
+    padding: 112px 0 64px;
 }
 
 @media (max-width: 767px) {
     .hero {
         min-height: auto;
-        padding: 92px 0 52px;
+        padding: 84px 0 36px;
     }
 }
 

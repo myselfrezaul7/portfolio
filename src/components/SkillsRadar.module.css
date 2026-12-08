@@ -82,6 +82,54 @@
   -webkit-hyphens: auto;
 }
 
+/* Embedded Studio Mode */
+.embeddedRoot {
+  position: relative;
+  --carousel-fade-bg: var(--bg-secondary);
+}
+
+.embeddedLensBar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 900px) {
+  .embeddedLensBar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+}
+
+.embeddedLensMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 54ch;
+}
+
+.embeddedLensLabel {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.embeddedLensHint {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.52;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 /* Role-Fit Lens Segmented Toggle */
 .lensToggleGroup {
   display: inline-flex;
@@ -426,6 +474,52 @@ g[role="button"]:focus-visible .dataPoint {
   height: 100%;
 }
 
+.matrixCarouselViewport {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  --carousel-fade-bg: var(--bg-primary);
+}
+
+.embeddedRoot .matrixCarouselViewport {
+  --carousel-fade-bg: var(--bg-secondary);
+}
+
+@media (max-width: 767px) {
+  .matrixCarouselViewport {
+    margin-inline: -20px;
+  }
+}
+
+.matrixFadeRight {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .matrixFadeRight {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--carousel-fade-bg, var(--bg-secondary)) 100%
+    );
+    opacity: 1;
+    transition: opacity var(--transition-fast);
+  }
+
+  .matrixFadeHidden {
+    opacity: 0;
+  }
+}
+
 .matrixGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -446,7 +540,6 @@ g[role="button"]:focus-visible .dataPoint {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    margin-inline: -20px;
     padding: 2px 20px 6px;
   }
 
@@ -467,8 +560,8 @@ g[role="button"]:focus-visible .dataPoint {
 
 @media (max-width: 767px) {
   .categoryGroup {
-    flex: 0 0 86vw;
-    max-width: 345px;
+    flex: 0 0 84vw;
+    max-width: 336px;
     scroll-snap-align: start;
     scroll-snap-stop: always;
     padding: 18px 16px;

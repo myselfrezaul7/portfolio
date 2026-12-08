@@ -79,7 +79,7 @@ export default function Hero({ id = 'hero' }: HeroProps) {
               <span className={styles.statusDot} />
             </span>
             <span className={styles.statusText}>
-              Open to Working Student, Internship &amp; Master Thesis Roles · Selective Consulting
+              Open to Working Student, Internship &amp; Master Thesis Roles
             </span>
           </a>
 

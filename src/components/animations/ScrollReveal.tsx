@@ -16,17 +16,17 @@ export default function ScrollReveal({
   className = '',
   delay = 0,
   direction = 'up',
-  duration = 0.55,
+  duration = 0.42,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const isInView = useInView(ref, { once: true, margin: '0px 0px -36px 0px' });
 
   const directions = {
-    up: { y: 28 },
-    down: { y: -28 },
-    left: { x: 28 },
-    right: { x: -28 },
+    up: { y: 16 },
+    down: { y: -16 },
+    left: { x: 16 },
+    right: { x: -16 },
   };
 
   return (

@@ -1,24 +1,18 @@
 .contact {
-    padding: 88px 0;
+    padding: 68px 0;
     background: var(--bg-primary);
 }
 
 @media (max-width: 767px) {
     .contact {
-        padding: 48px 0;
+        padding: 40px 0;
     }
 }
 
 .container {
     max-width: var(--container-max);
     margin: 0 auto;
-    padding: 0 24px;
-}
-
-@media (max-width: 767px) {
-    .container {
-        padding: 0 16px;
-    }
+    padding: 0 20px;
 }
 
 @media (min-width: 768px) {
@@ -347,8 +341,10 @@
     padding: 4px 0;
 }
 
-.bookingNote a:hover {
-    text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+    .bookingNote a:hover {
+        text-decoration: underline;
+    }
 }
 
 /* Right Column: Elevated Direct Channels Surface Card */

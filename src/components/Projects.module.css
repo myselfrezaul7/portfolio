@@ -1,12 +1,13 @@
 .projects {
-  padding: 88px 0;
-  background: var(--bg-secondary);
+  padding: 72px 0;
+  background: var(--bg-primary);
+  --carousel-fade-bg: var(--bg-primary);
   overflow-x: clip;
 }
 
 @media (max-width: 767px) {
   .projects {
-    padding: 52px 0;
+    padding: 44px 0;
   }
 }
 
@@ -31,14 +32,14 @@
 .header {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 22px;
+  gap: 8px;
+  margin-bottom: 18px;
 }
 
 @media (min-width: 768px) {
   .header {
-    gap: 12px;
-    margin-bottom: 36px;
+    gap: 10px;
+    margin-bottom: 28px;
   }
 }
 
@@ -85,7 +86,7 @@
   margin-inline: -20px;
   padding: 2px 32px 4px 20px;
   scroll-padding-inline: 20px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   scrollbar-width: none;
   -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
@@ -102,7 +103,7 @@
     gap: 10px;
     margin-inline: 0;
     padding: 0;
-    margin-bottom: 36px;
+    margin-bottom: 28px;
     flex-wrap: wrap;
     overflow-x: visible;
     mask-image: none;
@@ -171,6 +172,14 @@
 }
 
 /* Responsive Projects Grid / Mobile Scroll-Snap Carousel */
+.carouselViewport {
+  position: relative;
+}
+
+.carouselFadeRight {
+  display: none;
+}
+
 .projectsGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -178,6 +187,28 @@
 }
 
 @media (max-width: 767px) {
+  .carouselViewport {
+    margin-inline: -20px;
+  }
+
+  .carouselFadeRight {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    background: linear-gradient(to left, var(--carousel-fade-bg) 0%, transparent 100%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+    transition: opacity 220ms ease;
+  }
+
+  .carouselFadeVisible {
+    opacity: 1;
+  }
+
   .projectsGrid {
     display: flex;
     flex-direction: row;
@@ -187,7 +218,6 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    margin-inline: -20px;
     padding-inline: 20px;
     scroll-padding-inline: 20px;
     gap: 14px;
@@ -218,8 +248,8 @@
 
 @media (max-width: 767px) {
   .gridItem {
-    flex: 0 0 85vw;
-    max-width: 345px;
+    flex: 0 0 84vw;
+    max-width: 336px;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -353,25 +383,6 @@
   flex-shrink: 0;
 }
 
-.galleryCountPill {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(10, 12, 16, 0.72);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 10px;
-  font-weight: 600;
-  pointer-events: none;
-}
-
 .content {
   padding: 20px 22px 22px;
   display: flex;
@@ -438,6 +449,18 @@
   color: #92400e;
   background: rgba(245, 158, 11, 0.13);
   border-color: rgba(180, 83, 9, 0.32);
+}
+
+.natureBadgeVoluntary {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.34);
+}
+
+:global([data-theme="light"]) .natureBadgeVoluntary {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(4, 120, 87, 0.3);
 }
 
 .natureDot {

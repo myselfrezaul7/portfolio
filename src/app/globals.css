@@ -27,8 +27,12 @@
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
   --shadow-glow: 0 0 40px rgba(74, 155, 155, 0.15);
 
-  /* Spacing */
+  /* Spacing & Surface Rhythm */
   --section-padding: 120px;
+  --section-py-desktop: 72px;
+  --section-py-mobile: 44px;
+  --radius-card: 20px;
+  --radius-card-mobile: 16px;
   --container-max: 1200px;
 
   /* Transitions */

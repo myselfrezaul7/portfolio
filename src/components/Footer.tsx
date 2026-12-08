@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Linkedin, Github, Mail, ArrowUp, Command, MapPin, Search } from 'lucide-react';
 import { openMailClient } from '@/utils/obfuscate';
@@ -23,20 +24,25 @@ function formatBerlinTime(date: Date): string {
 }
 
 export default function Footer() {
+  const pathname = usePathname();
+  const showLocationClock = pathname !== '/';
   const [currentYear, setCurrentYear] = useState<number>(FALLBACK_YEAR);
   const [berlinClock, setBerlinClock] = useState<string>('');
 
   useEffect(() => {
-    const syncClock = () => {
+    const syncTime = () => {
       const now = new Date();
       setCurrentYear(now.getFullYear());
-      setBerlinClock(formatBerlinTime(now));
+      if (showLocationClock) {
+        setBerlinClock(formatBerlinTime(now));
+      }
     };
 
-    syncClock();
-    const intervalId = setInterval(syncClock, 30_000);
+    syncTime();
+    if (!showLocationClock) return;
+    const intervalId = setInterval(syncTime, 30_000);
     return () => clearInterval(intervalId);
-  }, []);
+  }, [showLocationClock]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -66,16 +72,18 @@ export default function Footer() {
             <ArrowUp size={14} className={styles.logoArrow} strokeWidth={2} aria-hidden="true" />
           </motion.button>
 
-          {/* Live Germany Clock & Availability Pill */}
-          <div className={styles.liveLocationPill}>
-            <span className={styles.statusDot} aria-hidden="true" />
-            <MapPin size={13} className={styles.pinIcon} aria-hidden="true" />
-            <span className={styles.locationText}>Soest, Germany</span>
-            <span className={styles.divider} aria-hidden="true">·</span>
-            <span className={`${styles.clockText} font-mono`} suppressHydrationWarning>
-              {berlinClock || 'CET/CEST'}
-            </span>
-          </div>
+          {/* Live Germany Clock & Availability Pill (shown on non-home routes where Contact is absent) */}
+          {showLocationClock && (
+            <div className={styles.liveLocationPill}>
+              <span className={styles.statusDot} aria-hidden="true" />
+              <MapPin size={13} className={styles.pinIcon} aria-hidden="true" />
+              <span className={styles.locationText}>Soest, Germany</span>
+              <span className={styles.divider} aria-hidden="true">·</span>
+              <span className={`${styles.clockText} font-mono`} suppressHydrationWarning>
+                {berlinClock || 'CET/CEST'}
+              </span>
+            </div>
+          )}
 
           {/* Actions: Command Palette + Socials (Zero SSR mailto:) */}
           <div className={styles.socialLinks}>
@@ -133,7 +141,7 @@ export default function Footer() {
 
         <div className={styles.bottomRow}>
           <p className={styles.tagline}>
-            Open to Working Student, Internship &amp; Master Thesis Roles · Selective Consulting
+            Open to Working Student, Internship &amp; Master Thesis Roles
           </p>
           <p className={styles.copyright}>
             © {currentYear} Md Rezaul Karim

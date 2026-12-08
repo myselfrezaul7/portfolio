@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, ExternalLink, Images } from 'lucide-react';
+import { ArrowRight, BookOpen, ExternalLink } from 'lucide-react';
 import {
   PROJECTS,
   PROJECT_DOMAIN_LENSES,
@@ -42,9 +42,10 @@ function ProjectCard({ project, isLoaded, onImageLoad, onOpen }: ProjectCardProp
     }
   };
 
-  const displayBadges = (project.platformBadges ?? project.tags.slice(0, 3)).filter(
-    (badge) => badge !== project.projectNature
-  );
+  const displayBadges = (project.platformBadges ?? project.tags.slice(0, 3))
+    .filter((badge) => badge !== project.projectNature)
+    .slice(0, 3);
+  const isVoluntaryRole = project.projectNature === 'Voluntary Role';
 
   return (
     <div
@@ -85,13 +86,6 @@ function ProjectCard({ project, isLoaded, onImageLoad, onOpen }: ProjectCardProp
           <span className={styles.category}>{project.category}</span>
           <span className={styles.metricBadge}>{project.headlineMetric}</span>
         </div>
-
-        {!project.diagramType && project.gallery.length > 1 && (
-          <span className={styles.galleryCountPill}>
-            <Images size={11} />
-            {project.gallery.length} Visuals
-          </span>
-        )}
       </div>
 
       {/* Card Body */}
@@ -103,7 +97,11 @@ function ProjectCard({ project, isLoaded, onImageLoad, onOpen }: ProjectCardProp
 
         {project.projectNature && (
           <div className={styles.natureRow}>
-            <span className={styles.natureBadge}>
+            <span
+              className={`${styles.natureBadge} ${
+                isVoluntaryRole ? styles.natureBadgeVoluntary : ''
+              }`}
+            >
               <span className={styles.natureDot} aria-hidden="true" />
               <span>{project.projectNature}</span>
             </span>
@@ -123,7 +121,7 @@ function ProjectCard({ project, isLoaded, onImageLoad, onOpen }: ProjectCardProp
 
         <div className={styles.cardFooter}>
           <span className={styles.exploreBtn}>
-            Explore Case Study
+            Inspect Case Study
             <ArrowRight size={15} aria-hidden="true" />
           </span>
 
@@ -285,7 +283,7 @@ export default function Projects() {
             <span className={styles.eyebrow}>Case Studies &amp; Architecture</span>
             <h2 className={styles.sectionTitle}>Selected Work</h2>
             <p className={styles.sectionSubtitle}>
-              From SAP BW/4HANA data warehousing and clinical process redesign to bilingual web &amp; Android ecosystems. Select any card to inspect the challenge, architecture, and measured outcomes.
+              Real-world delivery across agile university ops, healthcare analytics, SAP BW/4HANA, and non-commercial systems. Select any card to inspect architecture and outcomes.
             </p>
           </div>
         </ScrollReveal>
@@ -331,44 +329,52 @@ export default function Projects() {
         </div>
 
         {/* Projects Grid / Mobile Horizontal Scroll-Snap Carousel */}
-        <div
-          ref={trackRef}
-          className={styles.projectsGrid}
-          data-count={filteredProjects.length}
-        >
-          {isMobileViewport ? (
-            filteredProjects.map((project) => (
-              <div key={project.slug} className={styles.gridItem}>
-                <ProjectCard
-                  project={project}
-                  isLoaded={!!loadedImages[project.id]}
-                  onImageLoad={handleImageLoad}
-                  onOpen={openProject}
-                />
-              </div>
-            ))
-          ) : (
-            <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project) => (
-                <motion.div
-                  layout
-                  key={project.slug}
-                  className={styles.gridItem}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.3 }}
-                >
+        <div className={styles.carouselViewport}>
+          <div
+            ref={trackRef}
+            className={styles.projectsGrid}
+            data-count={filteredProjects.length}
+          >
+            {isMobileViewport ? (
+              filteredProjects.map((project) => (
+                <div key={project.slug} className={styles.gridItem}>
                   <ProjectCard
                     project={project}
                     isLoaded={!!loadedImages[project.id]}
                     onImageLoad={handleImageLoad}
                     onOpen={openProject}
                   />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          )}
+                </div>
+              ))
+            ) : (
+              <AnimatePresence mode="popLayout">
+                {filteredProjects.map((project) => (
+                  <motion.div
+                    layout
+                    key={project.slug}
+                    className={styles.gridItem}
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <ProjectCard
+                      project={project}
+                      isLoaded={!!loadedImages[project.id]}
+                      onImageLoad={handleImageLoad}
+                      onOpen={openProject}
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            )}
+          </div>
+          <div
+            className={`${styles.carouselFadeRight} ${
+              canScrollNext ? styles.carouselFadeVisible : ''
+            }`}
+            aria-hidden="true"
+          />
         </div>
 
         <MobileCarouselControls

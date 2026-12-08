@@ -1,11 +1,13 @@
 .about {
-  padding: 88px 0;
-  background: var(--bg-secondary);
+  padding: 72px 0;
+  background: var(--bg-primary);
+  overflow-x: clip;
+  --carousel-fade-bg: var(--bg-primary);
 }
 
 @media (max-width: 767px) {
   .about {
-    padding: 52px 0;
+    padding: 44px 0;
   }
 }
 
@@ -30,13 +32,13 @@
 .header {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 36px;
+  gap: 8px;
+  margin-bottom: 28px;
 }
 
 @media (max-width: 767px) {
   .header {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
 }
 
@@ -50,50 +52,113 @@
 }
 
 .sectionTitle {
-  font-size: clamp(30px, 5vw, 48px);
+  font-size: clamp(28px, 4.5vw, 44px);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
   text-wrap: balance;
 }
 
-/* Executive Bento Grid */
+/* 4-Tile Compact Impact Strip */
+.impactStrip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .impactStrip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+.impactTile {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+@media (max-width: 767px) {
+  .impactTile {
+    padding: 12px;
+    border-radius: 14px;
+    gap: 4px;
+  }
+}
+
+.impactValue {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: clamp(21px, 2.8vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.impactLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.impactSub {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  line-height: 1.35;
+}
+
+/* Row 1: Symmetrical Thesis + Timeline Bento Grid */
 .bentoGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
+  gap: 18px;
+  margin-top: 18px;
 }
 
 @media (min-width: 1024px) {
   .bentoGrid {
-    grid-template-columns: 1.35fr 0.85fr;
-    gap: 24px;
-    align-items: start;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+    align-items: stretch;
   }
 }
 
-.leftStack,
-.rightStack {
+.gridRevealSlot {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
   min-width: 0;
+  height: 100%;
 }
 
 .bentoCard {
+  width: 100%;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 26px 28px;
+  padding: 24px 26px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   transition: border-color var(--transition-normal);
 }
 
 @media (max-width: 767px) {
   .bentoCard {
-    padding: 20px 18px;
+    padding: 18px;
     border-radius: 16px;
   }
+}
+
+.thesisCard,
+.timelineCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .cardLabel {
@@ -106,32 +171,27 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .thesisHeadline {
-  font-size: clamp(20px, 2.5vw, 24px);
+  font-size: clamp(19px, 2.3vw, 23px);
   font-weight: 650;
-  line-height: 1.35;
+  line-height: 1.34;
   letter-spacing: -0.015em;
   color: var(--text-primary);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   text-wrap: balance;
 }
 
 .bio {
-  font-size: 15.5px;
+  font-size: 15px;
   color: var(--text-secondary);
-  line-height: 1.75;
-  margin-bottom: 16px;
+  line-height: 1.72;
   text-align: justify;
   hyphens: auto;
   -webkit-hyphens: auto;
-  max-width: 66ch;
-}
-
-.bio:last-of-type {
-  margin-bottom: 0;
+  max-width: 64ch;
 }
 
 .bio strong {
@@ -139,31 +199,20 @@
   font-weight: 600;
 }
 
-/* CV Request Note + Contact CTA Row */
 .contactCtaRow {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-  margin-top: 24px;
-  padding-top: 18px;
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 20px;
   border-top: 1px solid var(--border);
 }
 
-.cvRequestNote {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.cvRequestIcon {
-  color: var(--accent);
-  flex-shrink: 0;
+@media (max-width: 1023px) {
+  .contactCtaRow {
+    margin-top: 18px;
+    padding-top: 16px;
+  }
 }
 
 .getInTouchBtn {
@@ -187,72 +236,6 @@
   transition: transform var(--transition-fast);
 }
 
-@media (max-width: 479px) {
-  .contactCtaRow {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .getInTouchBtn {
-    width: 100%;
-  }
-}
-
-/* 4-Tile Animated Impact Strip */
-.impactStrip {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-@media (min-width: 640px) {
-  .impactStrip {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.impactTile {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: border-color var(--transition-fast), transform var(--transition-fast);
-}
-
-@media (max-width: 767px) {
-  .impactTile {
-    padding: 14px 12px;
-    border-radius: 14px;
-    gap: 4px;
-  }
-}
-
-.impactValue {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: clamp(22px, 2.8vw, 28px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--accent);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.impactLabel {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.3;
-}
-
-.impactSub {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  line-height: 1.35;
-}
-
 /* Interactive Career & Education Timeline */
 .timelineHeader {
   display: flex;
@@ -260,11 +243,11 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .timelineTitle {
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 650;
   color: var(--text-primary);
 }
@@ -279,7 +262,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .timelineItem {
@@ -287,8 +270,14 @@
   background: var(--bg-secondary);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.timelineItemActive {
+  border-color: rgba(74, 155, 155, 0.52);
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 0 1px rgba(74, 155, 155, 0.16);
 }
 
 .timelineTrigger {
@@ -301,48 +290,33 @@
   cursor: pointer;
 }
 
-.timelineItemActive {
-  border-color: rgba(74, 155, 155, 0.55);
-  background: var(--bg-card-hover);
-  box-shadow: 0 0 0 1px rgba(74, 155, 155, 0.18);
-}
-
 .timelineTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.timelineLeft {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  min-width: 0;
-  flex: 1;
-}
-
-.timelineTitleWrap {
-  min-width: 0;
-  flex: 1;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  align-items: start;
+  column-gap: 10px;
+  row-gap: 4px;
 }
 
 .timelineDot {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   background: rgba(74, 155, 155, 0.12);
   color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 1px;
+}
+
+.timelineTitleWrap {
+  min-width: 0;
 }
 
 .timelineRole {
   display: block;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 650;
   color: var(--text-primary);
   line-height: 1.3;
@@ -350,14 +324,15 @@
 
 .timelineOrg {
   display: block;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--text-secondary);
   margin-top: 2px;
+  line-height: 1.35;
 }
 
 .timelinePeriod {
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--accent);
   background: rgba(74, 155, 155, 0.1);
@@ -365,26 +340,54 @@
   padding: 3px 8px;
   border-radius: 999px;
   white-space: nowrap;
-  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.timelineChevron {
+  color: var(--text-tertiary);
+  margin-top: 4px;
+  transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+.timelineChevronOpen {
+  transform: rotate(180deg);
+  color: var(--accent);
 }
 
 @media (max-width: 539px) {
   .timelineTop {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+
+  .timelineDot {
+    grid-column: 1;
+    grid-row: 1 / span 2;
   }
 
   .timelinePeriod {
-    margin-left: 42px;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .timelineChevron {
+    grid-column: 3;
+    grid-row: 1;
+    margin-top: 2px;
+  }
+
+  .timelineTitleWrap {
+    grid-column: 2 / -1;
+    grid-row: 2;
   }
 }
 
 .timelineDetails {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
-  padding-left: 42px;
+  padding-left: 38px;
 }
 
 @media (max-width: 480px) {
@@ -394,19 +397,19 @@
 }
 
 .timelineSummary {
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--text-secondary);
   text-align: justify;
   hyphens: auto;
   -webkit-hyphens: auto;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .timelineCaseLink {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--accent);
@@ -416,38 +419,154 @@
   cursor: pointer;
 }
 
-/* Right Sidebar Card (At a Glance & Languages) */
-.sidebarHeading {
+/* Row 2: 3 Standalone Modular Profile Cards */
+.profileCardsSection {
+  margin-top: 20px;
+}
+
+.carouselViewport {
+  position: relative;
+}
+
+@media (max-width: 767px) {
+  .carouselViewport {
+    margin-inline: -20px;
+  }
+}
+
+.profileCardsTrack {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (max-width: 767px) {
+  .profileCardsTrack {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-inline: 20px;
+    scroll-padding-inline: 20px;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .profileCardsTrack::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.profileCard {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  min-width: 0;
+  transition: border-color var(--transition-normal);
+}
+
+@media (max-width: 767px) {
+  .profileCard {
+    flex: 0 0 84vw;
+    max-width: 336px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding: 18px;
+    border-radius: 16px;
+  }
+}
+
+/* State-Driven 24px Right-Edge Peek Fade (Mobile Only) */
+.peekFade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 24px;
+  pointer-events: none;
+  background: linear-gradient(
+    to left,
+    var(--carousel-fade-bg) 0%,
+    transparent 100%
+  );
+  opacity: 1;
+  transition: opacity var(--transition-fast);
+  z-index: 2;
+}
+
+.peekFadeHidden {
+  opacity: 0;
+}
+
+@media (min-width: 768px) {
+  .peekFade {
+    display: none;
+  }
+}
+
+.profileCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.profileCardIndex {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(74, 155, 155, 0.12);
+  border: 1px solid rgba(74, 155, 155, 0.24);
+  border-radius: 6px;
+  padding: 2px 6px;
+  line-height: 1.2;
+}
+
+.profileCardHeading {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 11px;
   font-weight: 600;
   color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 14px;
 }
 
-.factsList {
+/* Card 01: At a Glance */
+.factsList,
+.languagesList,
+.pptList {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex: 1;
 }
 
 .factRow {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
+  gap: 12px;
+  padding: 11px 13px;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
   border-radius: 12px;
+  flex: 1;
   transition: border-color var(--transition-fast);
 }
 
 .factIcon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   background: rgba(74, 155, 155, 0.12);
   color: var(--accent);
   display: flex;
@@ -465,7 +584,7 @@
 
 .infoLabel {
   display: block;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -474,57 +593,50 @@
 
 .infoValue {
   display: block;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 550;
   color: var(--text-primary);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
-.sidebarDivider {
-  height: 1px;
-  background: var(--border);
-  margin: 22px 0;
-}
-
-.languagesList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
+/* Card 02: Languages */
 .languageRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 11px 14px;
+  gap: 10px;
+  padding: 11px 13px;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
   border-radius: 12px;
+  flex: 1;
 }
 
 .languageMeta {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
 }
 
 .languageName {
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text-primary);
+  line-height: 1.25;
 }
 
 .languageLevel {
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   color: var(--accent);
   background: rgba(74, 155, 155, 0.1);
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 6px;
   border: 1px solid rgba(74, 155, 155, 0.2);
+  white-space: nowrap;
 }
 
 .langDots {
@@ -545,59 +657,62 @@
   background: var(--accent);
 }
 
-/* Operating Philosophy Mini-Card */
-.pptGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.pptCell {
-  padding: 12px 10px;
+/* Card 03: PPT Decision Lens (3 Vertical Rows Matching Cards 1 & 2) */
+.pptRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 13px;
   border-radius: 12px;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  text-align: left;
+  flex: 1;
+}
+
+.pptBadge {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(74, 155, 155, 0.12);
+  border: 1px solid rgba(74, 155, 155, 0.22);
+  border-radius: 7px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pptCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .pptKey {
   display: block;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent);
-  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-primary);
+  line-height: 1.25;
 }
 
 .pptDesc {
   font-size: 12px;
   line-height: 1.45;
   color: var(--text-secondary);
-}
-
-@media (max-width: 519px) {
-  .pptGrid {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .pptCell {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    padding: 11px 12px;
-  }
-
-  .pptKey {
-    margin-bottom: 0;
-    flex-shrink: 0;
-    min-width: 74px;
-  }
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .bentoCard:hover {
+  .bentoCard:hover,
+  .profileCard:hover {
     border-color: var(--border-hover);
   }
 

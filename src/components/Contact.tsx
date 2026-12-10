@@ -6,7 +6,6 @@ import {
     useEffect,
     useSyncExternalStore,
 } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import {
     Calendar,
     Mail,
@@ -18,6 +17,8 @@ import {
     Clock,
     ArrowUpRight,
 } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassSwap } from '@/components/liquid-glass/glass-layer';
 import ScrollReveal from './animations/ScrollReveal';
 import CalBookingModal, { CAL_BOOKING_URL } from './CalBookingModal';
 import {
@@ -108,7 +109,6 @@ function getHydratedServer(): boolean {
 }
 
 export default function Contact() {
-    const shouldReduceMotion = useReducedMotion();
     const isHydrated = useSyncExternalStore(
         subscribeNoop,
         getHydratedClient,
@@ -209,27 +209,35 @@ export default function Contact() {
 
                                 {/* Primary CTA Pair */}
                                 <div className={styles.primaryActions}>
-                                    <motion.button
+                                    <GlassButton
+                                        material="tinted"
+                                        size="lg"
+                                        pull
                                         type="button"
                                         onClick={() => setIsBookingOpen(true)}
+                                        icon={<Calendar size={17} strokeWidth={1.9} aria-hidden="true" />}
+                                        iconPosition="start"
                                         className={styles.bookCallBtn}
-                                        whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                                        whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                                     >
-                                        <Calendar size={17} strokeWidth={1.9} aria-hidden="true" />
-                                        <span>Schedule a 30-Min Call</span>
-                                    </motion.button>
+                                        Schedule a 30-Min Call
+                                    </GlassButton>
 
-                                    <motion.button
-                                        type="button"
-                                        onClick={handleSendEmail}
-                                        className={styles.sendEmailBtn}
-                                        whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                                        whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                                    <GlassButton
+                                        material="tinted"
+                                        size="lg"
+                                        pull
+                                        asChild
+                                        icon={<Mail size={16} strokeWidth={1.9} aria-hidden="true" />}
+                                        iconPosition="start"
                                     >
-                                        <Mail size={16} strokeWidth={1.9} aria-hidden="true" />
-                                        <span>Send Email</span>
-                                    </motion.button>
+                                        <button
+                                            type="button"
+                                            onClick={handleSendEmail}
+                                            className={styles.sendEmailBtn}
+                                        >
+                                            Send Email
+                                        </button>
+                                    </GlassButton>
                                 </div>
 
                                 <p className={styles.bookingNote}>
@@ -256,17 +264,14 @@ export default function Contact() {
                                             className={`${styles.copyInlineBtn} ${copiedEmail ? styles.copyInlineBtnDone : ''}`}
                                             aria-label="Copy email address"
                                         >
-                                            {copiedEmail ? (
-                                                <>
+                                            <GlassSwap>
+                                                {copiedEmail ? (
                                                     <Check size={14} className={styles.copiedIcon} aria-hidden="true" />
-                                                    <span>Copied!</span>
-                                                </>
-                                            ) : (
-                                                <>
+                                                ) : (
                                                     <Copy size={14} aria-hidden="true" />
-                                                    <span>Copy</span>
-                                                </>
-                                            )}
+                                                )}
+                                            </GlassSwap>
+                                            <GlassSwap>{copiedEmail ? 'Copied' : 'Copy'}</GlassSwap>
                                         </button>
                                     </div>
                                 </div>

@@ -15,6 +15,8 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import type { ProjectCaseStudy } from '@/data/projects';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassSwap } from '@/components/liquid-glass/glass-layer';
 import ProjectArchitectureVisual from './ProjectArchitectureVisual';
 import styles from './ProjectCaseStudyDrawer.module.css';
 
@@ -71,7 +73,7 @@ export default function ProjectCaseStudyDrawer({
     document.body.style.overflow = 'hidden';
 
     const focusTimer = window.setTimeout(() => {
-      closeBtnRef.current?.focus();
+      closeBtnRef.current?.focus({ preventScroll: true });
     }, 60);
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -94,7 +96,7 @@ export default function ProjectCaseStudyDrawer({
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = prevOverflow;
-      previouslyFocused?.focus?.();
+      previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [project, onClose, prevSlug, nextSlug, onSelectProject]);
 
@@ -178,8 +180,12 @@ export default function ProjectCaseStudyDrawer({
                   className={`${styles.iconBtn} ${styles.shareBtn}`}
                   aria-label={copiedLink ? 'Link copied to clipboard' : 'Copy direct link to this case study'}
                 >
-                  {copiedLink ? <Check size={15} /> : <Link2 size={15} />}
-                  <span className={styles.shareLabel}>{copiedLink ? 'Copied' : 'Share'}</span>
+                  <GlassSwap>
+                    {copiedLink ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
+                  </GlassSwap>
+                  <span className={styles.shareLabel}>
+                    <GlassSwap>{copiedLink ? 'Copied' : 'Share'}</GlassSwap>
+                  </span>
                 </button>
                 <button
                   ref={closeBtnRef}
@@ -313,37 +319,72 @@ export default function ProjectCaseStudyDrawer({
             <footer className={styles.footerBar}>
               <div className={styles.ctaGroup}>
                 {project.liveUrl && (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.primaryCta}
+                  <GlassButton
+                    material="tinted"
+                    size="md"
+                    tempo="quick"
+                    asChild
+                    icon={<ExternalLink size={15} aria-hidden="true" />}
+                    iconPosition="start"
                   >
-                    <ExternalLink size={15} />
-                    <span>Launch Live Platform</span>
-                  </a>
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.primaryCta}
+                    >
+                      Launch Live Platform
+                    </a>
+                  </GlassButton>
                 )}
 
                 {project.relatedBlogSlug && (
-                  <Link
-                    href={`/blog/${project.relatedBlogSlug}`}
-                    onClick={onClose}
-                    className={project.liveUrl ? styles.secondaryCta : styles.primaryCta}
-                  >
-                    <BookOpen size={15} />
-                    <span>Read Deep-Dive Essay &rarr;</span>
-                  </Link>
+                  project.liveUrl ? (
+                    <Link
+                      href={`/blog/${project.relatedBlogSlug}`}
+                      onClick={onClose}
+                      className={styles.secondaryCta}
+                    >
+                      <BookOpen size={15} aria-hidden="true" />
+                      <span>Read Deep-Dive Essay &rarr;</span>
+                    </Link>
+                  ) : (
+                    <GlassButton
+                      material="tinted"
+                      size="md"
+                      tempo="quick"
+                      asChild
+                      icon={<BookOpen size={15} aria-hidden="true" />}
+                      iconPosition="start"
+                    >
+                      <Link
+                        href={`/blog/${project.relatedBlogSlug}`}
+                        onClick={onClose}
+                        className={styles.primaryCta}
+                      >
+                        Read Deep-Dive Essay &rarr;
+                      </Link>
+                    </GlassButton>
+                  )
                 )}
 
                 {!project.liveUrl && !project.relatedBlogSlug && (
-                  <button
-                    type="button"
-                    onClick={handleDiscussArchitecture}
-                    className={styles.primaryCta}
+                  <GlassButton
+                    material="tinted"
+                    size="md"
+                    tempo="quick"
+                    asChild
+                    icon={<MessageSquare size={15} aria-hidden="true" />}
+                    iconPosition="start"
                   >
-                    <MessageSquare size={15} />
-                    <span>Discuss This Architecture</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleDiscussArchitecture}
+                      className={styles.primaryCta}
+                    >
+                      Discuss This Architecture
+                    </button>
+                  </GlassButton>
                 )}
               </div>
 

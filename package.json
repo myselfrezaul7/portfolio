@@ -11,6 +11,8 @@
     "check": "node scripts/verify-portfolio.mjs && npx tsc --noEmit"
   },
   "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "@vercel/analytics": "^1.6.1",
     "framer-motion": "^12.33.0",
     "lucide-react": "^0.563.0",

@@ -111,6 +111,12 @@ const check1 = runCheck(1, 'CSS PostCSS Syntax', () => {
   };
 });
 
+// Verbatim third-party MIT vendor directory (never edited by hand; exempt from prose rules 2 & 3 only)
+const VENDOR_LIQUID_GLASS_PREFIX = 'src/components/liquid-glass/';
+function isVendorLiquidGlass(relPath) {
+  return relPath.startsWith(VENDOR_LIQUID_GLASS_PREFIX);
+}
+
 // Check 2: Scan src/, next.config.ts, AGENTS.md, docs/ai/ for em/en dashes
 const check2 = runCheck(2, 'Zero Em/En Dashes', () => {
   const targets = [...srcFiles];
@@ -125,10 +131,12 @@ const check2 = runCheck(2, 'Zero Em/En Dashes', () => {
   const dashRegex = /[\u2013\u2014]/;
   const failures = [];
   const selfRel = toRel(__filename);
+  let scanned = 0;
 
   for (const file of targets) {
     const rel = toRel(file);
-    if (rel === selfRel) continue;
+    if (rel === selfRel || isVendorLiquidGlass(rel)) continue;
+    scanned += 1;
     const raw = fs.readFileSync(file, 'utf8');
     const hits = findLineMatches(raw, dashRegex);
     for (const hit of hits) {
@@ -139,7 +147,7 @@ const check2 = runCheck(2, 'Zero Em/En Dashes', () => {
 
   return {
     passed: failures.length === 0,
-    detail: `${targets.length} files scanned (${failures.length} hits)`,
+    detail: `${scanned} files scanned (${failures.length} hits)`,
     failures,
   };
 });
@@ -148,18 +156,22 @@ const check2 = runCheck(2, 'Zero Em/En Dashes', () => {
 const check3 = runCheck(3, 'Zero Named AI Brands', () => {
   const aiBrandRegex = /\b(ChatGPT|Claude|Gemini|Copilot|OpenAI|Anthropic)\b/i;
   const failures = [];
+  let scanned = 0;
 
   for (const file of srcFiles) {
+    const rel = toRel(file);
+    if (isVendorLiquidGlass(rel)) continue;
+    scanned += 1;
     const raw = fs.readFileSync(file, 'utf8');
     const hits = findLineMatches(raw, aiBrandRegex);
     for (const hit of hits) {
-      failures.push(`${toRel(file)}:${hit.line} [${hit.match}] ${hit.text}`);
+      failures.push(`${rel}:${hit.line} [${hit.match}] ${hit.text}`);
     }
   }
 
   return {
     passed: failures.length === 0,
-    detail: `${srcFiles.length} src files scanned (${failures.length} hits)`,
+    detail: `${scanned} src files scanned (${failures.length} hits)`,
     failures,
   };
 });

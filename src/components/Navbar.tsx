@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { Menu, X, ArrowUpRight, Search, Command } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
 import ThemeToggle from './ThemeToggle';
 import styles from './Navbar.module.css';
 
@@ -404,14 +405,22 @@ export default function Navbar() {
 
             <ThemeToggle />
 
-            <Link
-              href={contactHref}
-              onClick={(e) => handleNavClick(e, '#contact')}
-              className={`${styles.ctaButton} ${effectiveActive === '#contact' ? styles.ctaButtonActive : ''}`}
+            <GlassButton
+              material="tinted"
+              size="md"
+              tempo="quick"
+              asChild
+              icon={<ArrowUpRight size={14} aria-hidden="true" />}
+              iconPosition="end"
             >
-              <span>Let&apos;s Talk</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
+              <Link
+                href={contactHref}
+                onClick={(e) => handleNavClick(e, '#contact')}
+                className={`${styles.ctaButton} ${effectiveActive === '#contact' ? styles.ctaButtonActive : ''}`}
+              >
+                Let&apos;s Talk
+              </Link>
+            </GlassButton>
           </div>
 
           {/* Mobile Actions */}

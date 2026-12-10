@@ -554,9 +554,16 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 4px;
-  border-radius: 12px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim-top),
+    inset 0 -1px 0 var(--glass-rim-bottom),
+    0 0 0 0.5px var(--glass-outer-outline),
+    var(--shadow-sm);
 }
 
 @media (max-width: 767px) {
@@ -612,8 +619,12 @@
 .traceTabBg {
   position: absolute;
   inset: 0;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--gradient-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 3px 12px rgba(74, 155, 155, 0.3);
   z-index: 1;
 }
 
@@ -745,15 +756,29 @@
   justify-content: center;
   gap: 6px;
   min-height: 40px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg-secondary);
-  color: var(--accent);
+  padding: 8px 15px;
+  border-radius: 11px;
+  border: 1px solid var(--glass-accent-border);
+  background: var(--glass-accent-bg);
+  color: var(--accent-hover);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  backdrop-filter: blur(10px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(10px) saturate(var(--glass-sat));
+  box-shadow:
+    inset 0 1px 0 var(--glass-accent-rim),
+    inset 0 -1px 0 var(--glass-rim-bottom),
+    0 0 0 0.5px var(--glass-outer-outline);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.traceCaseLink:active {
+  transform: scale(0.98);
 }
 
 @media (max-width: 639px) {
@@ -792,12 +817,18 @@
     background: rgba(74, 155, 155, 0.1);
   }
 
-  .traceTab:hover {
+  .traceTab:not(.traceTabActive):hover {
     color: var(--text-primary);
   }
 
   .traceCaseLink:hover {
     border-color: var(--accent);
-    background: rgba(74, 155, 155, 0.12);
+    background: var(--glass-bg-hover);
+    box-shadow:
+      inset 0 1px 0 var(--glass-accent-rim),
+      inset 0 -1px 0 var(--glass-rim-bottom),
+      0 0 0 0.5px var(--glass-outer-outline),
+      var(--glass-shadow);
+    transform: translateY(-1px);
   }
 }

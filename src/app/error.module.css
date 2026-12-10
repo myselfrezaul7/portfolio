@@ -33,16 +33,13 @@
     letter-spacing: 0.08em;
     padding: 6px 12px;
     border-radius: 10px;
-    background: var(--bg-card, #161616);
-    border: 1px solid var(--border, #262626);
+    background: var(--glass-bg, rgba(20, 22, 26, 0.62));
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.16));
+    box-shadow: inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.34));
     transition:
         border-color var(--transition-fast, 150ms ease),
-        color var(--transition-fast, 150ms ease);
-}
-
-.brandLink:hover {
-    border-color: var(--accent, #4a9b9b);
-    color: var(--accent, #4a9b9b);
+        color var(--transition-fast, 150ms ease),
+        background-color var(--transition-fast, 150ms ease);
 }
 
 .brandLink:focus-visible {
@@ -70,11 +67,6 @@
     transition:
         color var(--transition-fast, 150ms ease),
         background-color var(--transition-fast, 150ms ease);
-}
-
-.headerNavLink:hover {
-    color: var(--text-primary, #ffffff);
-    background: var(--bg-tertiary, #1a1a1a);
 }
 
 .headerNavLink:focus-visible {
@@ -218,25 +210,23 @@
     font-weight: 600;
     font-family: inherit;
     color: #ffffff;
-    background: var(--accent, #4a9b9b);
-    border: 1px solid transparent;
-    border-radius: 12px;
+    background: var(--gradient-accent, linear-gradient(135deg, #4a9b9b 0%, #3d8585 100%));
+    border: 1px solid var(--glass-accent-border, rgba(95, 179, 179, 0.42));
+    border-radius: 999px;
     cursor: pointer;
-    box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.5));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+        0 0 0 0.5px var(--glass-outer-outline, rgba(0, 0, 0, 0.45)),
+        0 6px 20px rgba(74, 155, 155, 0.26);
     transition:
         background-color var(--transition-fast, 150ms ease),
         transform var(--transition-fast, 150ms ease),
         box-shadow var(--transition-fast, 150ms ease);
 }
 
-.primaryButton:hover {
-    background: var(--accent-hover, #5fb3b3);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(74, 155, 155, 0.28);
-}
-
 .primaryButton:active {
-    transform: translateY(0);
+    transform: scale(0.97);
 }
 
 .primaryButton:focus-visible {
@@ -253,26 +243,27 @@
     font-size: 14px;
     font-weight: 600;
     color: var(--text-primary, #ffffff);
-    background: var(--bg-card, #161616);
-    border: 1px solid var(--border, #262626);
-    border-radius: 12px;
+    background: var(--glass-bg, rgba(20, 22, 26, 0.62));
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.16));
+    border-radius: 999px;
+    backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--glass-sat, 1.5));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--glass-sat, 1.5));
+    box-shadow:
+        inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.34)),
+        inset 0 -1px 0 var(--glass-rim-bottom, rgba(255, 236, 220, 0.1)),
+        0 0 0 0.5px var(--glass-outer-outline, rgba(0, 0, 0, 0.45)),
+        var(--glass-shadow, 0 8px 24px rgba(0, 0, 0, 0.42));
     text-decoration: none;
     transition:
         background-color var(--transition-fast, 150ms ease),
         border-color var(--transition-fast, 150ms ease),
         color var(--transition-fast, 150ms ease),
+        box-shadow var(--transition-fast, 150ms ease),
         transform var(--transition-fast, 150ms ease);
 }
 
-.secondaryButton:hover {
-    background: var(--bg-card-hover, #1e1e1e);
-    border-color: var(--accent, #4a9b9b);
-    color: var(--accent, #4a9b9b);
-    transform: translateY(-2px);
-}
-
 .secondaryButton:active {
-    transform: translateY(0);
+    transform: scale(0.97);
 }
 
 .secondaryButton:focus-visible {
@@ -318,13 +309,6 @@
         box-shadow var(--transition-normal, 280ms ease);
 }
 
-.quickCard:hover {
-    background: var(--bg-card-hover, #1e1e1e);
-    border-color: rgba(74, 155, 155, 0.55);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.4)), var(--shadow-glow, 0 0 40px rgba(74, 155, 155, 0.15));
-}
-
 .quickCard:active {
     transform: translateY(0);
 }
@@ -350,11 +334,6 @@
         border-color var(--transition-fast, 150ms ease);
 }
 
-.quickCard:hover .quickCardIcon {
-    background: rgba(74, 155, 155, 0.2);
-    border-color: rgba(74, 155, 155, 0.45);
-}
-
 .quickCardBody {
     flex: 1;
     min-width: 0;
@@ -368,10 +347,6 @@
     font-weight: 600;
     color: var(--text-primary, #ffffff);
     transition: color var(--transition-fast, 150ms ease);
-}
-
-.quickCard:hover .quickCardTitle {
-    color: var(--accent, #4a9b9b);
 }
 
 .quickCardSubtitle {
@@ -388,9 +363,59 @@
         color var(--transition-fast, 150ms ease);
 }
 
-.quickCard:hover .quickCardArrow {
-    color: var(--accent, #4a9b9b);
-    transform: translateX(3px);
+@media (hover: hover) and (pointer: fine) {
+    .brandLink:hover {
+        border-color: var(--glass-accent-border, rgba(95, 179, 179, 0.42));
+        background: var(--glass-bg-hover, rgba(30, 34, 40, 0.74));
+        color: var(--accent-hover, #5fb3b3);
+    }
+
+    .headerNavLink:hover {
+        color: var(--text-primary, #ffffff);
+        background: var(--bg-tertiary, #1a1a1a);
+    }
+
+    .primaryButton:hover {
+        transform: translateY(-2px);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.42),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+            0 0 0 0.5px var(--glass-outer-outline, rgba(0, 0, 0, 0.45)),
+            0 10px 26px rgba(74, 155, 155, 0.36);
+    }
+
+    .secondaryButton:hover {
+        background: var(--glass-bg-hover, rgba(30, 34, 40, 0.74));
+        border-color: var(--glass-accent-border, rgba(95, 179, 179, 0.42));
+        color: var(--accent-hover, #5fb3b3);
+        box-shadow:
+            inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.34)),
+            inset 0 -1px 0 var(--glass-rim-bottom, rgba(255, 236, 220, 0.1)),
+            0 0 0 0.5px var(--glass-outer-outline, rgba(0, 0, 0, 0.45)),
+            var(--glass-shadow-hover, 0 12px 32px rgba(0, 0, 0, 0.52));
+        transform: translateY(-2px);
+    }
+
+    .quickCard:hover {
+        background: var(--bg-card-hover, #1e1e1e);
+        border-color: rgba(74, 155, 155, 0.55);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.4)), var(--shadow-glow, 0 0 40px rgba(74, 155, 155, 0.15));
+    }
+
+    .quickCard:hover .quickCardIcon {
+        background: rgba(74, 155, 155, 0.2);
+        border-color: rgba(74, 155, 155, 0.45);
+    }
+
+    .quickCard:hover .quickCardTitle {
+        color: var(--accent, #4a9b9b);
+    }
+
+    .quickCard:hover .quickCardArrow {
+        color: var(--accent, #4a9b9b);
+        transform: translateX(3px);
+    }
 }
 
 .fallbackFooter {

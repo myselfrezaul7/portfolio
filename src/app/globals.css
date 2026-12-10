@@ -1,4 +1,11 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
+  color-scheme: dark;
+
   /* Colors - Dark Theme (default) */
   --bg-primary: #0a0a0a;
   --bg-secondary: #111111;
@@ -27,6 +34,24 @@
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
   --shadow-glow: 0 0 40px rgba(74, 155, 155, 0.15);
 
+  /* Liquid Glass - Obsidian Dark Tokens */
+  --glass-bg: rgba(20, 22, 26, 0.62);
+  --glass-bg-hover: rgba(30, 34, 40, 0.74);
+  --glass-bg-strong: rgba(14, 16, 20, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-hover: rgba(255, 255, 255, 0.28);
+  --glass-rim-top: rgba(255, 255, 255, 0.34);
+  --glass-rim-bottom: rgba(255, 236, 220, 0.10);
+  --glass-outer-outline: rgba(0, 0, 0, 0.45);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --glass-shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.52), 0 4px 10px rgba(0, 0, 0, 0.34);
+  --glass-press-flash: 0.16;
+  --glass-blur: 14px;
+  --glass-sat: 1.5;
+  --glass-accent-bg: rgba(74, 155, 155, 0.20);
+  --glass-accent-border: rgba(95, 179, 179, 0.42);
+  --glass-accent-rim: rgba(148, 226, 226, 0.50);
+
   /* Spacing & Surface Rhythm */
   --section-padding: 120px;
   --section-py-desktop: 72px;
@@ -43,6 +68,8 @@
 
 /* Light Theme - Crisp Porcelain / Alabaster */
 [data-theme="light"] {
+  color-scheme: light;
+
   --bg-primary: #fafafa;
   --bg-secondary: #f4f5f7;
   --bg-tertiary: #eaedf1;
@@ -67,36 +94,66 @@
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
   --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.09);
   --shadow-glow: 0 0 40px rgba(15, 118, 110, 0.12);
+
+  /* Liquid Glass - Porcelain Light Tokens */
+  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-bg-hover: rgba(255, 255, 255, 0.88);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(15, 23, 42, 0.10);
+  --glass-border-hover: rgba(15, 23, 42, 0.18);
+  --glass-rim-top: rgba(255, 255, 255, 0.95);
+  --glass-rim-bottom: rgba(15, 23, 42, 0.06);
+  --glass-outer-outline: rgba(15, 23, 42, 0.07);
+  --glass-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --glass-shadow-hover: 0 12px 30px rgba(15, 23, 42, 0.12), 0 4px 10px rgba(15, 23, 42, 0.07);
+  --glass-press-flash: 0.30;
+  --glass-blur: 14px;
+  --glass-sat: 1.5;
+  --glass-accent-bg: rgba(15, 118, 110, 0.12);
+  --glass-accent-border: rgba(15, 118, 110, 0.30);
+  --glass-accent-rim: rgba(255, 255, 255, 0.85);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 
-html {
-  scroll-behavior: smooth;
-  overflow-x: clip;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
 
-body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: clip;
-  overflow-wrap: break-word;
-  transition: background-color var(--transition-normal), color var(--transition-normal);
-}
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    overflow-wrap: break-word;
+  }
 
-a,
-button {
-  touch-action: manipulation;
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  /* Scoped form-control reset for verbatim Liquid Glass hosts (we skip Tailwind Preflight).
+     Lives in @layer base so the kit's own utilities and every CSS Module still win. */
+  [data-glass-host] :where(button, input) {
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    border: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
 }
 
 /* Visually Hidden Screen Reader Utility */
@@ -339,7 +396,8 @@ article[id] {
   }
 }
 
-/* Suppress CSS transitions during View Transition snapshot capture */
+/* Suppress CSS transitions during theme flip and View Transition snapshot capture */
+html.theme-no-transition,
 html.theme-no-transition *,
 html.theme-no-transition *::before,
 html.theme-no-transition *::after {
@@ -364,18 +422,18 @@ html.theme-transitioning a {
   transition-delay: 0s !important;
 }
 
-/* Circular View Transition API (JS animates ::view-transition-new(root) clip-path) */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Circular View Transition API fallback (scoped away from Liquid Glass data-sweep turns) */
+html:not([data-sweep])::view-transition-old(root),
+html:not([data-sweep])::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-old(root) {
+html:not([data-sweep])::view-transition-old(root) {
   z-index: 1;
 }
 
-::view-transition-new(root) {
+html:not([data-sweep])::view-transition-new(root) {
   z-index: 9999;
 }
 

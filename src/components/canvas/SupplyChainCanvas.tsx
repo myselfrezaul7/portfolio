@@ -826,6 +826,7 @@ export default function SupplyChainCanvas({ className }: SupplyChainCanvasProps)
 
     const renderStaticFrame = () => {
       const target = targetPaletteRef.current;
+      const globalAlpha = 1.0 - scrollRatio * 0.42;
       currentPalette.nodeColor.copy(target.nodeColor);
       currentPalette.nodeCoreColor.copy(target.nodeCoreColor);
       currentPalette.hubColor.copy(target.hubColor);
@@ -836,13 +837,13 @@ export default function SupplyChainCanvas({ className }: SupplyChainCanvasProps)
       currentPalette.globalNodeOpacity = target.globalNodeOpacity;
 
       routeMaterial.uniforms.uColor.value.copy(currentPalette.routeColor);
-      routeMaterial.uniforms.uOpacity.value = currentPalette.globalRouteOpacity;
+      routeMaterial.uniforms.uOpacity.value = currentPalette.globalRouteOpacity * globalAlpha;
       regularMaterial.uniforms.uColor.value.copy(currentPalette.nodeColor);
       regularMaterial.uniforms.uCoreColor.value.copy(currentPalette.nodeCoreColor);
-      regularMaterial.uniforms.uOpacity.value = currentPalette.globalNodeOpacity;
+      regularMaterial.uniforms.uOpacity.value = currentPalette.globalNodeOpacity * globalAlpha;
       hubMaterial.uniforms.uColor.value.copy(currentPalette.hubColor);
       hubMaterial.uniforms.uCoreColor.value.copy(currentPalette.nodeCoreColor);
-      hubMaterial.uniforms.uOpacity.value = currentPalette.globalNodeOpacity;
+      hubMaterial.uniforms.uOpacity.value = currentPalette.globalNodeOpacity * globalAlpha;
       packetMaterial.uniforms.uColor.value.copy(currentPalette.packetColor);
       haloMaterial.uniforms.uColor.value.copy(currentPalette.haloColor);
       echoMaterial.uniforms.uColor.value.copy(currentPalette.haloColor);
@@ -851,6 +852,17 @@ export default function SupplyChainCanvas({ className }: SupplyChainCanvasProps)
       renderer.render(scene, camera);
     };
     renderStaticFrameRef.current = renderStaticFrame;
+
+    // Snap WebGL palette synchronously inside View Transition capture so frame 0 matches the new theme
+    const handleThemeSnap = (event: Event) => {
+      const detail = (event as CustomEvent<{ theme?: 'dark' | 'light' }>).detail;
+      const nextTheme = detail?.theme;
+      if (nextTheme === 'light' || nextTheme === 'dark') {
+        targetPaletteRef.current = nextTheme === 'light' ? getLightPalette() : getDarkPalette();
+      }
+      renderStaticFrame();
+    };
+    window.addEventListener('portfolio:theme-snap', handleThemeSnap);
 
     let animationFrameId: number | null = null;
     let lastFrameTime = 0;
@@ -1226,6 +1238,7 @@ export default function SupplyChainCanvas({ className }: SupplyChainCanvasProps)
       window.removeEventListener('pointerleave', handlePointerLeave);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('portfolio:theme-snap', handleThemeSnap);
       motionQuery.removeEventListener('change', handleMotionPreferenceChange);
 
       scene.traverse((object) => {

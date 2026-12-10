@@ -14,7 +14,7 @@ export default function ThemeToggle() {
     () => true,
     () => false
   );
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, warmThemeSweep } = useTheme();
 
   if (!mounted) {
     return (
@@ -35,9 +35,10 @@ export default function ThemeToggle() {
     <motion.button
       type="button"
       className={styles.toggle}
+      onPointerEnter={(e) => warmThemeSweep(e.currentTarget)}
+      onFocus={(e) => warmThemeSweep(e.currentTarget)}
       onClick={(e) => toggleTheme(e)}
-      whileHover={{ scale: 1.06 }}
-      whileTap={{ scale: 0.92 }}
+      whileTap={{ scale: 0.94 }}
       aria-label={nextLabel}
       title={nextLabel}
     >

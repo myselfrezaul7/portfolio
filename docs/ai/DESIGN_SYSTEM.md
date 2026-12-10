@@ -2,28 +2,38 @@
 
 Single source of truth for styling, tokens, responsive layout, mobile carousels, and 120Hz motion in `portfolio-rezaul`.
 
-## 1. Styling Architecture
-- **Stack**: Next.js 16 App Router + **CSS Modules** (`*.module.css`) + `src/app/globals.css`. Do NOT use Tailwind utility classes in JSX.
-- **Themes**: Dark mode is default (`:root`, `html[data-theme="dark"]`). Light mode ("Porcelain / Alabaster") overrides tokens under `[data-theme="light"]`, managed by `src/contexts/ThemeContext.tsx` (View Transition API circular clip-path reveal + CSS fallback + pre-paint theme script in `src/app/layout.tsx`).
+## 1. Styling Architecture & Hybrid Two-Tier Liquid Glass
+- **Stack**: Next.js 16 App Router + **CSS Modules** (`*.module.css`) + `src/app/globals.css`. Do NOT use Tailwind utility classes in portfolio JSX.
+- **Tailwind v4 Utilities-Only Cascade (`globals.css`)**: Loads `@layer theme, base, components, utilities;` + `@import "tailwindcss/theme.css" layer(theme);` + `@import "tailwindcss/utilities.css" layer(utilities);` (NO Preflight) + `@custom-variant dark` strictly so the verbatim MIT WebGL2 kit in `src/components/liquid-glass/*` renders pixel-identically. Base resets (`*`, `html`, `body`, `a, button`) live in `@layer base`, while all portfolio CSS Modules remain unlayered (highest specificity).
+- **Two-Tier Liquid Glass System**:
+  - **Tier 1 (Flagship WebGL2 Refractive Controls)**: Verbatim `src/components/liquid-glass/*` (`GlassButton`, `GlassTabs`/`GlassLens`, `GlassSwap`, `sweepPage` via `src/lib/liquidGlassTheme.ts` + `.agents/skills/liquid-glass`). NEVER edit vendor files inside `src/components/liquid-glass/`. Keep `overflow: visible` on immediate wrappers, `>= 12px` gaps between adjacent `GlassButton`s, and solid RGB `backgroundColor` (never `linear-gradient` or `!important`) on tinted `GlassButton` hosts.
+  - **Tier 2 (Calibrated Obsidian/Porcelain CSS Modules)**: Shared `--glass-*` tokens drive floating chrome (`Navbar`, `ThemeToggle`, `ScrollToTop`, `MobileCarouselControls`, `CommandPalette`, `CalBookingModal` header, `ProjectCaseStudyDrawer` sticky bars), filter chips, segmented switchers, icon tiles, and secondary pills across dark and light modes.
+- **Themes**: Dark mode ("Obsidian") is default (`:root`, `color-scheme: dark`). Light mode ("Porcelain / Alabaster") overrides tokens under `[data-theme="light"]` (`color-scheme: light`), driven by `ThemeContext.tsx` + `src/lib/liquidGlassTheme.ts` (`sweepPage` WebGL2 luminous band wave -> circular View Transition fallback -> 300ms CSS fade -> instant reduced-motion swap) + pre-paint boot script in `src/app/layout.tsx`.
 - **Module Scoping**: Write light-theme overrides inside CSS Modules as `:global([data-theme="light"]) .selector`.
 - **Fonts**: `Inter` (`--font-sans`) for UI/copy; `JetBrains Mono` (`--font-mono`, `.mono-label`) for eyebrows, metrics, counters, and telemetry.
 
-## 2. Core CSS Custom Properties (`src/app/globals.css`)
-| Token | Dark (`:root`) | Light (`[data-theme="light"]`) | Usage |
+## 2. Core & Liquid Glass CSS Custom Properties (`src/app/globals.css`)
+| Token | Obsidian Dark (`:root`) | Porcelain Light (`[data-theme="light"]`) | Usage |
 |---|---|---|---|
 | `--bg-primary` | `#0a0a0a` | `#fafafa` | Base page canvas |
 | `--bg-secondary` | `#111111` | `#f4f5f7` | Alternating sections, recessed containers |
-| `--bg-tertiary` | `#1a1a1a` | `#eaedf1` | Tags, pills, subtle interactive surfaces |
-| `--bg-card` | `#161616` | `#ffffff` | Primary card surface |
+| `--bg-tertiary` | `#1a1a1a` | `#eaedf1` | Tags, subtle recessed pills |
+| `--bg-card` | `#161616` | `#ffffff` | Primary solid readable card surface |
 | `--bg-card-hover` | `#1e1e1e` | `#f7f8fa` | Interactive card hover fill |
 | `--text-primary` | `#ffffff` | `#111317` | Headings, high-contrast foreground |
 | `--text-secondary` | `#a3a3a3` | `#3b414c` | Paragraphs, descriptions |
-| `--text-tertiary` | `#8a8a8a` | `#5d6574` | Metadata, timestamps, subtle captions |
-| `--accent` / `--accent-hover` | `#4a9b9b` / `#5fb3b3` | `#0f766e` / `#0d5e58` | Teal brand accent & hover state |
+| `--text-tertiary` | `#8a8a8a` | `#5d6574` | Metadata, timestamps, captions |
+| `--accent` / `--accent-hover` | `#4a9b9b` / `#5fb3b3` | `#0f766e` / `#0d5e58` | Teal brand accent & high-contrast hover/label state |
 | `--border` / `--border-hover` | `#262626` / `#404040` | `#e2e6ec` / `#c5cdd8` | Hairline borders & active outlines |
-| `--transition-fast` | `150ms cubic-bezier(0.22, 1, 0.36, 1)` | same | Micro-interactions, button feedback |
-| `--transition-normal` | `280ms cubic-bezier(0.22, 1, 0.36, 1)` | same | Card hover, theme surface transitions |
-| `--transition-slow` | `480ms cubic-bezier(0.22, 1, 0.36, 1)` | same | Image scale, deliberate reveals |
+| `--glass-bg` / `--glass-bg-hover` | `rgba(20, 22, 26, 0.62)` / `rgba(30, 34, 40, 0.74)` | `rgba(255, 255, 255, 0.74)` / `rgba(255, 255, 255, 0.88)` | Standard & hovered glass surface fill |
+| `--glass-bg-strong` | `rgba(14, 16, 20, 0.78)` | `rgba(255, 255, 255, 0.86)` | Floating chrome, FABs, dialogs, sticky modal bars |
+| `--glass-border` / `--glass-border-hover` | `rgba(255, 255, 255, 0.16)` / `rgba(255, 255, 255, 0.28)` | `rgba(15, 23, 42, 0.10)` / `rgba(15, 23, 42, 0.18)` | Crisp glass perimeter stroke |
+| `--glass-rim-top` / `--glass-rim-bottom` | `rgba(255, 255, 255, 0.34)` / `rgba(255, 236, 220, 0.10)` | `rgba(255, 255, 255, 0.95)` / `rgba(15, 23, 42, 0.06)` | Asymmetric inner specular top & bottom caustic bevel |
+| `--glass-outer-outline` | `rgba(0, 0, 0, 0.45)` | `rgba(15, 23, 42, 0.07)` | 0.5px outer silhouette separation ring |
+| `--glass-shadow` / `--glass-shadow-hover` | Deep obsidian contact + ambient | Soft slate contact + ambient | Floating glass elevation shadows |
+| `--glass-accent-bg` / `--glass-accent-border` / `--glass-accent-rim` | Teal dark translucent tint (`0.20` / `0.42` / `0.50`) | Teal light translucent tint (`0.12` / `0.30` / white `0.85`) | Brand-tinted interactive glass pills & CTAs |
+| `--glass-blur` / `--glass-sat` / `--glass-press-flash` | `14px` / `1.5` / `0.16` | `14px` / `1.5` / `0.30` | Calibrated backdrop blur, saturation & press flash |
+| `--transition-fast` / `normal` / `slow` | `150ms` / `280ms` / `480ms` `cubic-bezier(0.22, 1, 0.36, 1)` | same | Explicit compositor-only motion curves |
 
 ## 3. Responsive Breakpoints & Layout Contract
 - **Key Viewports**: `375px` (mobile QA baseline), `640px` (compact grid wrap), `768px` (mobile carousel -> desktop grid inflection), `1024px` (multi-column desktop bento), `1440px` (desktop QA baseline; `--container-max: 1200px`).
@@ -72,6 +82,6 @@ Single source of truth for styling, tokens, responsive layout, mobile carousels,
   hyphens: auto;
   -webkit-hyphens: auto;
   ```
-  (Automated check enforced across 11 content CSS modules via `npm run verify:rules`.)
+  (Automated check enforced across 13 content CSS modules via `npm run verify:rules`.)
 - **Headings & Numbers**: Apply `text-wrap: balance` on headings and `font-variant-numeric: tabular-nums` on live metrics, clocks, and carousel counters.
-- **Visual Restraint**: Favor crisp `1px` hairlines and subtle teal ambiance over heavy neon box-shadow glows. Keep the Hero portrait completely clean (zero overlaid text badges). Do NOT reintroduce a Role-Guided Quick Composer in `Contact` or any public CV download/preview UI.
+- **Visual Restraint**: Reserve Liquid Glass refraction and `backdrop-filter` for interactive controls, segmented tabs, and floating chrome. Keep long-form justified prose containers, `CalBookingModal` iframe host, and scrolling mobile carousel card bodies solid and crisp (subtle `1px` top specular hairline only). Keep the Hero portrait completely clean (zero overlaid text badges). Do NOT reintroduce a Role-Guided Quick Composer in `Contact` or any public CV download/preview UI.

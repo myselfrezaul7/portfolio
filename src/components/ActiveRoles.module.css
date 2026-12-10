@@ -121,17 +121,26 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-hover);
   text-decoration: none;
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(74, 155, 155, 0.24);
-  background: rgba(74, 155, 155, 0.08);
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-accent-border);
+  background: var(--glass-accent-bg);
+  backdrop-filter: blur(10px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(10px) saturate(var(--glass-sat));
+  box-shadow:
+    inset 0 1px 0 var(--glass-accent-rim),
+    inset 0 -1px 0 var(--glass-rim-bottom),
+    0 0 0 0.5px var(--glass-outer-outline);
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color var(--transition-fast),
+  transition:
+    background-color var(--transition-fast),
     border-color var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 @media (min-width: 768px) {
@@ -236,12 +245,16 @@
   border-radius: 18px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   cursor: pointer;
   transition: transform var(--transition-normal),
     background-color var(--transition-normal),
     border-color var(--transition-normal),
     box-shadow var(--transition-normal);
+}
+
+:global([data-theme="light"]) .card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), var(--shadow-sm);
 }
 
 @media (max-width: 767px) {
@@ -269,7 +282,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 10px;
@@ -277,8 +290,9 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #4ade80;
-  background: rgba(34, 197, 94, 0.1);
-  border: 1px solid rgba(34, 197, 94, 0.26);
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   max-width: 100%;
 }
 
@@ -286,6 +300,7 @@
   color: #15803d;
   background: rgba(22, 163, 74, 0.1);
   border-color: rgba(21, 128, 61, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .badgeDot {
@@ -380,11 +395,14 @@
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 11px;
   font-weight: 600;
-  color: var(--accent);
-  background: rgba(74, 155, 155, 0.1);
-  border: 1px solid rgba(74, 155, 155, 0.22);
-  padding: 4px 9px;
-  border-radius: 8px;
+  color: var(--accent-hover);
+  background: var(--glass-accent-bg);
+  border: 1px solid var(--glass-accent-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-accent-rim),
+    inset 0 -1px 0 var(--glass-rim-bottom);
+  padding: 4px 10px;
+  border-radius: 999px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -407,8 +425,14 @@
 
 @media (hover: hover) and (pointer: fine) {
   .timelineLink:hover {
-    background: rgba(74, 155, 155, 0.16);
-    border-color: rgba(74, 155, 155, 0.45);
+    background: var(--glass-bg-hover);
+    border-color: var(--accent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-accent-rim),
+      inset 0 -1px 0 var(--glass-rim-bottom),
+      0 0 0 0.5px var(--glass-outer-outline),
+      var(--glass-shadow);
+    transform: translateY(-1px);
   }
 
   .timelineLink:hover .timelineLinkArrow {
@@ -419,7 +443,7 @@
     background: var(--bg-card-hover);
     border-color: rgba(74, 155, 155, 0.45);
     transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), var(--shadow-md);
   }
 
   .card:hover .inspectCta {

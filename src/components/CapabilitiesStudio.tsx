@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Layers, GitBranch, Radar, type LucideIcon } from 'lucide-react';
+import { GlassLens } from '@/components/liquid-glass/glass-lens';
 import ScrollReveal from './animations/ScrollReveal';
 import Services from './Services';
 import HowIWork from './HowIWork';
@@ -136,13 +137,15 @@ export default function CapabilitiesStudio() {
               className={styles.tabList}
               role="tablist"
               aria-label="Capabilities studio views"
+              data-glass-host=""
             >
+              <GlassLens value={activeTab} orientation="horizontal" />
               {STUDIO_TABS.map((tab, index) => {
                 const isActive = activeTab === tab.id;
                 const Icon = tab.icon;
 
                 return (
-                  <motion.button
+                  <button
                     key={tab.id}
                     ref={(el) => {
                       tabRefs.current[tab.id] = el;
@@ -156,20 +159,14 @@ export default function CapabilitiesStudio() {
                     tabIndex={isActive ? 0 : -1}
                     onClick={() => setActiveTab(tab.id)}
                     onKeyDown={(event) => handleTabKeyDown(event, index)}
-                    whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                     className={`${styles.tabButton} ${
                       isActive ? styles.tabButtonActive : ''
                     }`}
                   >
                     {isActive && (
-                      <motion.span
-                        layoutId="capabilityStudioTabPill"
+                      <span
+                        data-glass-highlight=""
                         className={styles.tabPillBg}
-                        transition={
-                          shouldReduceMotion
-                            ? { duration: 0 }
-                            : { type: 'spring', stiffness: 500, damping: 36 }
-                        }
                         aria-hidden="true"
                       />
                     )}
@@ -178,7 +175,7 @@ export default function CapabilitiesStudio() {
                       <span className={styles.tabLabelFull}>{tab.label}</span>
                       <span className={styles.tabLabelCompact}>{tab.compactLabel}</span>
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>

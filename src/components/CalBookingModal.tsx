@@ -50,7 +50,7 @@ export default function CalBookingModal({
         document.body.style.overflow = 'hidden';
 
         const focusFrame = window.requestAnimationFrame(() => {
-            closeButtonRef.current?.focus();
+            closeButtonRef.current?.focus({ preventScroll: true });
         });
 
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -66,7 +66,7 @@ export default function CalBookingModal({
             window.cancelAnimationFrame(focusFrame);
             window.removeEventListener('keydown', handleKeyDown);
             document.body.style.overflow = previousOverflow;
-            openerRef.current?.focus();
+            openerRef.current?.focus({ preventScroll: true });
             setLoadedUrl(null);
             setSlowUrl(null);
         };

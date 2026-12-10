@@ -2,9 +2,9 @@
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { ArrowRight, Calendar } from 'lucide-react';
 import { useTilt } from '@/hooks/useTilt';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
 import styles from './Hero.module.css';
 
 const SupplyChainCanvas = dynamic(() => import('./canvas/SupplyChainCanvas'), {
@@ -85,25 +85,35 @@ export default function Hero({ id = 'hero' }: HeroProps) {
 
           {/* Clean Action Bar (Zero SSR mailto:) */}
           <div className={styles.actions}>
-            <motion.a
-              href="#work"
-              onClick={(e) => handleSmoothScroll(e, '#work')}
-              className={styles.primaryBtn}
-              whileTap={{ scale: 0.97 }}
+            <GlassButton
+              material="tinted"
+              size="lg"
+              pull
+              asChild
+              icon={<ArrowRight size={16} className={styles.btnIcon} strokeWidth={2} aria-hidden="true" />}
+              iconPosition="end"
             >
-              <span>View Selected Work</span>
-              <ArrowRight size={16} className={styles.btnIcon} strokeWidth={2} />
-            </motion.a>
+              <a
+                href="#work"
+                onClick={(e) => handleSmoothScroll(e, '#work')}
+                className={styles.primaryBtn}
+              >
+                View Selected Work
+              </a>
+            </GlassButton>
 
-            <motion.button
+            <GlassButton
+              material="clear"
+              size="lg"
+              pull
               type="button"
               onClick={handleOpenBooking}
+              icon={<Calendar size={16} strokeWidth={1.9} aria-hidden="true" />}
+              iconPosition="start"
               className={styles.secondaryBtn}
-              whileTap={{ scale: 0.97 }}
             >
-              <Calendar size={15} strokeWidth={1.8} />
-              <span>Book Call</span>
-            </motion.button>
+              Book Call
+            </GlassButton>
           </div>
         </div>
 

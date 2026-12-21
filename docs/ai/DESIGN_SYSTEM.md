@@ -66,7 +66,7 @@ Single source of truth for styling, tokens, responsive layout, mobile carousels,
   - Keep `trackRef` mounted across tab/filter switches and pass `resetKey` to `useMobileCarousel` so listeners persist cleanly.
 
 ## 5. 120Hz+ Performance & Touch Polish Rules
-- **Canvas Physics (`SupplyChainCanvas.tsx`)**: Use clamped delta-time (`dt`) stepping and zero per-frame object allocations so motion matches 60Hz, 120Hz, and 144Hz displays identically.
+- **Ambient Hero Backdrop (`Hero.module.css`)**: Zero-JS dual-lobe radial spotlight plus softly masked 28px architectural dot pattern (`.ambientStage`) replaces the retired Three.js canvas, eliminating competing WebGL contexts on first paint while giving Hero `GlassButton`s subtle luminance depth to refract.
 - **Compositor-Only Transitions**: Specify explicit properties (`transform`, `opacity`, `background-color`, `border-color`, `color`, `box-shadow`). NEVER use `transition: all`.
 - **Hover Guard**: Gate all hover transforms, lifts, and glow rules behind `@media (hover: hover) and (pointer: fine)` so touch taps never leave sticky hover states.
 - **3D Tilt Guard (`useTilt.ts`)**: Remains completely idle (`IDLE_STYLE = {}`, no permanent `will-change` layer promotion) on coarse pointers or when `prefers-reduced-motion: reduce` is active.

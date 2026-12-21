@@ -223,20 +223,16 @@ export default function Contact() {
                                     </GlassButton>
 
                                     <GlassButton
-                                        material="tinted"
+                                        material="clear"
                                         size="lg"
                                         pull
-                                        asChild
+                                        type="button"
+                                        onClick={handleSendEmail}
                                         icon={<Mail size={16} strokeWidth={1.9} aria-hidden="true" />}
                                         iconPosition="start"
+                                        className={styles.sendEmailBtn}
                                     >
-                                        <button
-                                            type="button"
-                                            onClick={handleSendEmail}
-                                            className={styles.sendEmailBtn}
-                                        >
-                                            Send Email
-                                        </button>
+                                        Send Email
                                     </GlassButton>
                                 </div>
 

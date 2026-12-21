@@ -1,15 +1,10 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { ArrowRight, Calendar } from 'lucide-react';
 import { useTilt } from '@/hooks/useTilt';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import styles from './Hero.module.css';
-
-const SupplyChainCanvas = dynamic(() => import('./canvas/SupplyChainCanvas'), {
-  ssr: false,
-});
 
 const PROFILE_BLUR_DATA_URL =
   'data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAAAwBQCdASoUABsAPt1iq08opSQiKAqpEBuJYwDNwA/HHPuxvcUe4ZkVymlLYfqRH848gAD+cbDylKh6E6frigGgShN5MSC2GhLr9kAgCpb9B3s3naDbqzTxTyhLYymSX+Rc7wF/RGcfcEi6HEvc+d8c8mM8yk2ebb9uy4Gw4jxzUVlhidxXjzjGjHCx3ozTtQpzj1PO31NPEUNc9VDH0qM2LkghP5WB2IYyLX/pAAA=';
@@ -45,7 +40,11 @@ export default function Hero({ id = 'hero' }: HeroProps) {
 
   return (
     <section id={id} className={styles.hero} aria-label="Introduction">
-      <SupplyChainCanvas />
+      {/* Zero-JS Obsidian/Porcelain Ambient Stage */}
+      <div className={styles.ambientStage} aria-hidden="true">
+        <div className={styles.ambientGlow} />
+        <div className={styles.ambientGrid} />
+      </div>
 
       <div className={styles.container}>
         <div className={styles.content}>
@@ -144,9 +143,6 @@ export default function Hero({ id = 'hero' }: HeroProps) {
           </div>
         </div>
       </div>
-
-      {/* Subtle Ambient Background Gradient */}
-      <div className={styles.bgGradient} aria-hidden="true" />
     </section>
   );
 }

@@ -505,7 +505,7 @@ export default function CommandPalette() {
                   limit={8}
                   material="clear"
                   empty="No matching work, essays, or actions"
-                  className="w-full max-w-[540px]"
+                  className={styles.glassSearchHost}
                 />
               </div>
 

@@ -340,14 +340,22 @@ export default function ProjectCaseStudyDrawer({
 
                 {project.relatedBlogSlug && (
                   project.liveUrl ? (
-                    <Link
-                      href={`/blog/${project.relatedBlogSlug}`}
-                      onClick={onClose}
-                      className={styles.secondaryCta}
+                    <GlassButton
+                      material="clear"
+                      size="md"
+                      tempo="quick"
+                      asChild
+                      icon={<BookOpen size={15} aria-hidden="true" />}
+                      iconPosition="start"
                     >
-                      <BookOpen size={15} aria-hidden="true" />
-                      <span>Read Deep-Dive Essay &rarr;</span>
-                    </Link>
+                      <Link
+                        href={`/blog/${project.relatedBlogSlug}`}
+                        onClick={onClose}
+                        className={styles.secondaryCta}
+                      >
+                        Read Deep-Dive Essay &rarr;
+                      </Link>
+                    </GlassButton>
                   ) : (
                     <GlassButton
                       material="tinted"

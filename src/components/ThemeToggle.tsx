@@ -50,7 +50,7 @@ export default function ThemeToggle() {
             initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
             animate={{ opacity: 1, rotate: 0, scale: 1 }}
             exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 24 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 28 }}
           >
             <Sun size={16} />
           </motion.div>
@@ -61,7 +61,7 @@ export default function ThemeToggle() {
             initial={{ opacity: 0, rotate: 90, scale: 0.7 }}
             animate={{ opacity: 1, rotate: 0, scale: 1 }}
             exit={{ opacity: 0, rotate: -90, scale: 0.7 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 24 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 28 }}
           >
             <Moon size={16} />
           </motion.div>

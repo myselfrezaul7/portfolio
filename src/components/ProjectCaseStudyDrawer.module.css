@@ -618,14 +618,8 @@
 }
 
 .secondaryCta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
   padding: 0 16px;
-  border-radius: 999px;
-  background: var(--glass-bg);
+  background-color: var(--glass-bg);
   color: var(--text-primary);
   border: 1px solid var(--glass-border);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -637,13 +631,20 @@
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
-  cursor: pointer;
   white-space: nowrap;
   transition:
     border-color var(--transition-fast),
     background-color var(--transition-fast),
     color var(--transition-fast),
     box-shadow var(--transition-fast);
+}
+
+.secondaryCta[data-glass-tone="dark"] {
+  color: #ffffff;
+}
+
+.secondaryCta[data-glass-tone="light"] {
+  color: #111317;
 }
 
 @media (max-width: 639px) {
@@ -722,7 +723,7 @@
     box-shadow: 0 8px 22px rgba(15, 118, 110, 0.34);
   }
 
-  .secondaryCta:hover {
+  .secondaryCta:not([data-glass-ready]):hover {
     border-color: var(--glass-border-hover);
     color: var(--accent);
     background: var(--glass-bg-hover);

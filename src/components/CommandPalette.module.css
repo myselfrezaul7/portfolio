@@ -52,6 +52,11 @@
     pointer-events: auto;
 }
 
+.glassSearchHost {
+    width: 100%;
+    max-width: 540px;
+}
+
 /* The glass field draws its own focus state; suppress the global focus box on the text input only */
 .searchSlot input:focus,
 .searchSlot input:focus-visible {

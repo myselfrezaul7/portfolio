@@ -18,21 +18,22 @@ type SweepModule = typeof import('@/components/liquid-glass/glass-sweep');
  */
 const THEME_SWEEP_TUNE = {
   look: 'band' as const,
-  gather: 520,
+  gather: 80,
   hold: 1,
   strike: 1,
-  snap: 380,
-  release: 200,
-  run: 2200,
-  tight: 28,
+  snap: 90,
+  release: 140,
+  run: 950,
+  ramp: 80,
+  tight: 26,
   curve: 0.12,
-  alpha: 1.1,
+  alpha: 1.08,
   brightness: 1.15,
   dim: 1.15,
   swell: 0.15,
   tones: 0,
-  soft: 1.2,
-  dusk: 0.09,
+  soft: 1.0,
+  dusk: 0.05,
 };
 
 /**
@@ -60,7 +61,8 @@ const THEME_SWEEP_PALETTE: Record<
 
 let cachedSweep: SweepModule | null = null;
 let loadingSweep: Promise<SweepModule | null> | null = null;
-let warmedOnce = false;
+let moduleWarmed = false;
+let warmedWithTrigger = false;
 let cancelWarm: (() => void) | null = null;
 
 function loadSweepModule(): Promise<SweepModule | null> {
@@ -88,16 +90,29 @@ function canPlaySweep(): boolean {
 }
 
 /**
- * Preloads the Liquid Glass sweep module and primes WebGL shaders/snapshot
- * during browser idle time before the visitor clicks the theme switch.
+ * Preloads the Liquid Glass sweep module during idle time and primes WebGL
+ * shaders/lean snapshot once the toggle control is hovered or focused.
  */
 export function warmThemeSweep(triggerEl?: Element | null): void {
   if (!canPlaySweep()) return;
+  const hasTrigger = Boolean(triggerEl && triggerEl.isConnected);
+  if (warmedWithTrigger) return;
+  if (!hasTrigger && moduleWarmed) return;
+  if (!hasTrigger) moduleWarmed = true;
+
   void loadSweepModule().then((mod) => {
-    if (!mod || warmedOnce) return;
-    warmedOnce = true;
-    cancelWarm?.();
-    cancelWarm = mod.warmSweep(triggerEl ?? undefined, 'center');
+    if (!mod) return;
+    if (hasTrigger && triggerEl && triggerEl.isConnected) {
+      if (warmedWithTrigger) return;
+      warmedWithTrigger = true;
+      moduleWarmed = true;
+      cancelWarm?.();
+      cancelWarm = mod.warmSweep(triggerEl, 'center');
+      return;
+    }
+    if (!warmedWithTrigger && !cancelWarm) {
+      cancelWarm = mod.warmSweep(undefined, 'center');
+    }
   });
 }
 
@@ -117,7 +132,7 @@ export interface RunThemeSweepOptions {
  * requestAnimationFrame callback ahead of ours on every frame. A hard ceiling
  * well below `glass-sweep.ts`'s 200ms FREEZE budget ensures transitions never abort.
  */
-export async function waitForGlassRepaint(maxMs = 145, targetMs = 125): Promise<void> {
+export async function waitForGlassRepaint(maxMs = 115, targetMs = 95): Promise<void> {
   if (typeof window === 'undefined') return;
   // Let engine.ts MutationObserver microtask call invalidateAll() -> wake() first
   await Promise.resolve();
@@ -143,7 +158,7 @@ export async function waitForGlassRepaint(maxMs = 145, targetMs = 125): Promise<
       frames += 1;
       const elapsed = performance.now() - start;
       // Frame 1 updates clear `data-glass-tone` and begins tinted color convergence;
-      // waiting until >= 2 frames and ~125ms converges tinted canvases (~85%+) cleanly.
+      // waiting until >= 2 frames and ~95ms converges tinted canvases cleanly (~78-82%).
       if (frames >= 2 && elapsed >= targetMs) {
         finish();
         return;
@@ -182,7 +197,7 @@ function executeSweep(mod: SweepModule, options: RunThemeSweepOptions): boolean 
       flushSync(() => {
         applyTheme();
       });
-      await waitForGlassRepaint(145, 125);
+      await waitForGlassRepaint(115, 95);
       // Release transition suppression shortly after startViewTransition snapshots the new root
       window.setTimeout(() => {
         document.documentElement.classList.remove('theme-no-transition');

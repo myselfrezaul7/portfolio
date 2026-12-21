@@ -1,6 +1,6 @@
 # Portfolio Architecture Reference
 
-Concise structural map of `portfolio-rezaul` (Next.js 16 App Router, React 19, CSS Modules, Hybrid Two-Tier Liquid Glass, Framer Motion, Three.js).
+Concise structural map of `portfolio-rezaul` (Next.js 16 App Router, React 19, CSS Modules, Hybrid Two-Tier Liquid Glass, Framer Motion).
 
 ## 1. Routes & App Entrypoints (`src/app/`)
 
@@ -21,13 +21,13 @@ Concise structural map of `portfolio-rezaul` (Next.js 16 App Router, React 19, C
 | Chapter | Component | File | Purpose & Key Dependencies |
 |---|---|---|---|
 | Nav | `Navbar` | `Navbar.tsx` | Fixed glass nav (`Work`, `Capabilities`, `About`, `Writing`), 2px `useScroll` progress bar, scroll-spy, mobile center chapter pill (`<768px` on scroll), `ThemeToggle`, `Cmd+K` button, focus-trapped mobile drawer |
-| 1a | `Hero` | `Hero.tsx` | LCP intro (`bg-primary`), clean portrait with `useTilt`, availability badge (`#contact`), `View Selected Work` (`#work`), `Book Call`, dynamic `SupplyChainCanvas` (`ssr: false`) |
+| 1a | `Hero` | `Hero.tsx` | LCP intro (`bg-primary`), clean portrait with `useTilt`, availability badge (`#contact`), `View Selected Work` (`#work`, tinted `GlassButton`), `Book Call` (clear `GlassButton`), zero-JS CSS ambient backdrop (`.ambientGlow` + `.ambientGrid`) |
 | 1b | `ActiveRoles` | `ActiveRoles.tsx` | Front-stage 2-card strip (`#roles`, `bg-secondary`) for active `Present` voluntary roles (FH SWF + Catwaala & Kuttawaala); 2-col desktop / carousel mobile; tapping opens `ProjectCaseStudyDrawer` in place via `portfolio:open-project` |
 | 2 | `Projects` | `Projects.tsx` | Selected Work (`#work`, `bg-primary`): 4 domain lenses + 6 case studies in German HR priority order (`src/data/projects.ts`), `ProjectArchitectureVisual`, mobile carousel, `ProjectCaseStudyDrawer` + `?project=<slug>` URL sync |
-| 3 | `CapabilitiesStudio` | `CapabilitiesStudio.tsx` | Unified 3-tab studio (`#services`, `bg-secondary`) with `<div id="process">` and `<div id="skills">` sentinels, Framer `layoutId` pill switcher (`Competencies` -> `<Services embedded />`, `Delivery Process` -> `<HowIWork embedded />`, `Skills Radar` -> `<SkillsRadar embedded />`) |
+| 3 | `CapabilitiesStudio` | `CapabilitiesStudio.tsx` | Unified 3-tab studio (`#services`, `bg-secondary`) with `<div id="process">` and `<div id="skills">` sentinels, WebGL2 `GlassLens` pill switcher (`Competencies` -> `<Services embedded />`, `Delivery Process` -> `<HowIWork embedded />`, `Skills Radar` -> `<SkillsRadar embedded />`) |
 | 4 | `About` | `About.tsx` | Executive profile (`#about`, `bg-primary`): compact 4-tile impact strip, symmetrical 2-col Row 1 (`Operating Thesis` + collapsible `Career & Education Timeline`), and Row 2 modular 3-card strip (`At a Glance`, `Languages`, `PPT Decision Lens`, slidable on mobile / 3-col bento on desktop) |
 | 5 | `Blog` | `Blog.tsx` | Insights & Writing (`#blog`, `bg-secondary`): Lead essay card + compact rows (`src/data/blogPosts.ts`), unified mobile carousel, top-right desktop archive link + mobile-only bottom CTA |
-| 6 | `Contact` | `Contact.tsx` | Direct Contact (`#contact`, `bg-primary`): live Europe/Berlin clock (`useSyncExternalStore`), availability pills, `CalBookingModal` host, obfuscated email copy/mailto, LinkedIn/GitHub |
+| 6 | `Contact` | `Contact.tsx` | Direct Contact (`#contact`, `bg-primary`): live Europe/Berlin clock (`useSyncExternalStore`), availability pills, `CalBookingModal` host, tinted `Schedule a 30-Min Call` + clear `Send Email` `GlassButton` pair, obfuscated email copy/mailto, LinkedIn/GitHub |
 | Global | `Footer`, `ScrollToTop`, `CommandPalette`, `ErrorBoundary` | `Footer.tsx`, `ScrollToTop.tsx`, `CommandPalette.tsx`, `ErrorBoundary.tsx` | Compact footer (`bg-secondary`, hides duplicate Berlin clock on `/`); scroll-direction-aware FAB (`<768px` auto-hides on downward scroll so it never covers carousel `More >`); global `Cmd/Ctrl+K` overlay powered by WebGL2 `GlassSearch` (`Actions`, `Work`, `Writing`, `Sections` droplets, `arrive`, `layersAfter={650}`); per-section React error isolation |
 
 ## 3. Section `#id` Anchor Inventory & Scroll-Spy Contract
@@ -58,7 +58,6 @@ Concise structural map of `portfolio-rezaul` (Next.js 16 App Router, React 19, C
 | `portfolio:select-capability-tab` | `{ tab: 'capabilities' \| 'process' \| 'skills' }` | `CapabilitiesStudio.tsx` (switches active tab; also synced to `#services`, `#process`, `#how-i-work`, `#skills` hashes) | `CommandPalette.tsx` (`sec-services`, `sec-process`, `sec-skills`) |
 | `portfolio:open-booking` | *(none)* | `Contact.tsx`, `BlogHubClient.tsx`, `ArticleView.tsx` | `Hero.tsx`, `CommandPalette.tsx`, `ArticleView.tsx` |
 | `portfolio:open-command-palette` | *(none)* | `CommandPalette.tsx` (always mounted via `layout.tsx`) | `Navbar.tsx`, `Footer.tsx` |
-| `portfolio:theme-snap` | `{ theme: 'dark' \| 'light' }` | `SupplyChainCanvas.tsx` (snaps Three.js palette synchronously on frame 0 inside View Transition snapshot) | `ThemeContext.tsx` |
 
 *Invariant*: Keep `Contact` mounted unconditionally on `/` so `portfolio:open-booking` always opens `CalBookingModal` from Hero and `Cmd+K`.
 
@@ -69,9 +68,9 @@ Concise structural map of `portfolio-rezaul` (Next.js 16 App Router, React 19, C
 - **`src/components/animations/ScrollReveal.tsx`**: 120Hz entrance reveal (`y: 16px`, `0.42s`, `cubic-bezier(0.22, 1, 0.36, 1)`). Wrap outer carousel tracks only, never individual horizontal slides.
 - **`src/hooks/useTilt.ts`**: 120Hz specular 3D card tilt via CSS custom properties (`--glare-x`, `--glare-y`, `--glare-opacity`). Strictly no-ops on coarse pointers and reduced motion, and clears `willChange`/`transformStyle` after leave.
 - **`src/utils/obfuscate.ts`**: Offset char-code email reconstruction (`getEmailAddress`, `getObfuscatedEmailLabel`, `openMailClient`). Call ONLY in client handlers or post-hydration state; never emit raw `mailto:` in SSR HTML.
-- **`src/contexts/ThemeContext.tsx`**: Persists `dark`/`light` preference in `localStorage`, updates `colorScheme` + `theme-color`, finishes running CSS transitions via one-shot anti-smear pattern, dispatches `portfolio:theme-snap`, and runs `runThemeSweep()` with graceful fallback to circular View Transition or 300ms CSS fade (instant under `prefers-reduced-motion`).
-- **`src/lib/liquidGlassTheme.ts`**: Portfolio-authored WebGL2 theme sweep controller exporting `warmThemeSweep` and `runThemeSweep` wrapping verbatim `sweepPage` (`look: 'band'`, `from: 'top'`, `sweepFrom(triggerEl, 'center')`) with Portfolio Signature OKLCH Cosine Palettes (Teal/Cyan/Indigo Dawn for Dark -> Light; Warm-Amber/Indigo/Teal Twilight for Light -> Dark).
-- **`src/components/liquid-glass/*` (MIT Vendor Kit - DO NOT EDIT)**: Verbatim WebGL2 Liquid Glass registry primitives (`GlassButton`, `GlassTabs`, `GlassLens`, `GlassSwap`, `GlassSearch`, `GlassLayer`, `sweepPage`, `engine.ts`, `dom-snapshot.ts`, `glass-wave-renderer.ts`) paired with `@ui-sdk/core@0.1.0-beta.13`, `@ui-sdk/react@0.1.0-beta.13`, and local skill `.agents/skills/liquid-glass`. Exempt ONLY from `verify-portfolio.mjs` Checks 2 and 3.
+- **`src/contexts/ThemeContext.tsx`**: Persists `dark`/`light` preference in `localStorage`, updates `colorScheme` + `theme-color`, finishes running CSS transitions via one-shot anti-smear pattern, and runs `runThemeSweep()` with graceful fallback to circular View Transition (`360ms`) or `300ms` CSS fade (instant under `prefers-reduced-motion`).
+- **`src/lib/liquidGlassTheme.ts`**: Portfolio-authored WebGL2 theme sweep controller exporting `warmThemeSweep` (two-stage idle module preload + toggle-triggered lean pre-warm) and `runThemeSweep` wrapping verbatim `sweepPage` (`look: 'band'`, `from: 'top'`, `sweepFrom(triggerEl, 'center')`, snappy `gather: 80ms`, `snap: 90ms`, `release: 140ms`, `run: 950ms`, `waitForGlassRepaint(115, 95)`) with Portfolio Signature OKLCH Cosine Palettes.
+- **`src/components/liquid-glass/*` (MIT Vendor Kit - DO NOT EDIT)**: Verbatim WebGL2 Liquid Glass registry primitives (`GlassButton`, `GlassTabs`, `GlassLens`, `GlassSwap`, `GlassSearch`, `GlassLayer`, `sweepPage`, `engine.ts`, `dom-snapshot.ts`, `glass-wave-renderer.ts`) paired with `@ui-sdk/core@0.1.0-beta.13`, `@ui-sdk/react@0.1.0-beta.13`, and local skill `.agents/skills/liquid-glass`. Ignored in ESLint and exempt from `verify-portfolio.mjs` Checks 2 and 3 only.
 
 ## 6. Security Headers & Cal.eu Invariants
 

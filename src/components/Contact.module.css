@@ -298,19 +298,24 @@
     font-size: 14.5px;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: #ffffff;
-    background-color: #20242c;
-    background-image: none;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    color: var(--text-primary);
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    box-shadow:
+        inset 0 1px 0 var(--glass-rim-top),
+        inset 0 -1px 0 var(--glass-rim-bottom),
+        var(--glass-shadow);
     transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-normal);
 }
 
-:global([data-theme="light"]) .sendEmailBtn {
+.sendEmailBtn[data-glass-tone="dark"] {
+    color: #ffffff;
+}
+
+.sendEmailBtn[data-glass-tone="light"] {
     color: #111317;
-    background-color: #e8ecf2;
-    border-color: rgba(15, 23, 42, 0.14);
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -320,13 +325,8 @@
     }
 
     .sendEmailBtn:not([data-glass-ready]):hover {
-        border-color: rgba(74, 155, 155, 0.5);
-        background-color: #282d37;
-    }
-
-    :global([data-theme="light"]) .sendEmailBtn:not([data-glass-ready]):hover {
-        border-color: rgba(15, 118, 110, 0.45);
-        background-color: #dfe5ee;
+        background-color: var(--glass-bg-hover);
+        border-color: var(--glass-border-hover);
     }
 }
 

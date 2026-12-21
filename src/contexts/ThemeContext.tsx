@@ -220,9 +220,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }
 
       notifyThemeListeners();
-      window.dispatchEvent(
-        new CustomEvent('portfolio:theme-snap', { detail: { theme: newTheme } })
-      );
 
       if (suppressTransitions && !keepNoTransition) {
         scheduleNoTransitionCleanup();
@@ -252,7 +249,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             flushSync(() => {
               applyTheme(nextTheme, { suppressTransitions: true, keepNoTransition: true });
             });
-            await waitForGlassRepaint(145, 125);
+            await waitForGlassRepaint(115, 95);
           });
 
           transition.ready
@@ -265,7 +262,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
                   ],
                 },
                 {
-                  duration: 450,
+                  duration: 360,
                   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                   pseudoElement: '::view-transition-new(root)',
                 }
@@ -297,7 +294,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       transitionTimer = setTimeout(() => {
         document.documentElement.classList.remove('theme-transitioning');
         transitionTimer = null;
-      }, 400);
+      }, 300);
     },
     [applyTheme]
   );

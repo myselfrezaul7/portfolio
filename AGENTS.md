@@ -1,6 +1,6 @@
 # AGENTS.md - Portfolio Agent Router
 
-Md Rezaul Karim's portfolio (`mdkarim.vercel.app`): Next.js 16 App Router, React 19, TypeScript, CSS Modules + Hybrid Two-Tier Liquid Glass (`src/components/liquid-glass/*` verbatim WebGL2 vendor kit + Obsidian/Porcelain `--glass-*` CSS Modules), Framer Motion, Three.js, deployed on Vercel.
+Md Rezaul Karim's portfolio (`mdkarim.vercel.app`): Next.js 16 App Router, React 19, TypeScript, CSS Modules + Hybrid Two-Tier Liquid Glass (`src/components/liquid-glass/*` verbatim WebGL2 vendor kit + Obsidian/Porcelain `--glass-*` CSS Modules), Framer Motion, deployed on Vercel.
 Dev shell is Windows PowerShell 5.1: chain commands with `;` (never `&&` or `||`) and use PowerShell cmdlets instead of POSIX flags.
 
 ## Non-Negotiable House Rules

@@ -1,0 +1,9 @@
+{
+  "install": "npm ci --no-audit --no-fund",
+  "terminals": [
+    {
+      "name": "Next.js Dev",
+      "command": "NEXT_TURBOPACK_EXPERIMENTAL_USE_SYSTEM_TLS_CERTS=1 npm run dev"
+    }
+  ]
+}
